@@ -1,0 +1,17 @@
+{
+  "id": "example-plaintext-password-compare",
+  "name": "示例：口令字符串直接比较",
+  "category": "安全合规",
+  "industry": "通用",
+  "severity": "高",
+  "side": "后端",
+  "description": "示例规则：检查 Java 代码是否把口令直接与字符串字面量比较。请仅用于学习规则格式。",
+  "basis": "CWE-256：明文存储或比较口令",
+  "remediation": "使用经过参数化处理的哈希或口令校验组件，不要与固定字符串字面量直接比较。",
+  "rules": [
+    {
+      "label": "口令与字面量直接比较",
+      "pattern": "(?i)(password|passwd|pwd)\\s*\\.equals\\s*\\(\\s*\"[^\"]{3,}\"\\s*\\)"
+    }
+  ]
+}

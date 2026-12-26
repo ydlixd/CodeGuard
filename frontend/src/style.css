@@ -1,0 +1,301 @@
+/* ==================== 主题色 ====================
+   通过 <html data-theme="..."> 切换，右上角「主题色」下拉选择。
+   同时覆盖 Element Plus 的 --el-color-primary 系列变量，
+   使按钮、菜单选中态、表单聚焦、标签等控件一起换色。 */
+:root, [data-theme="blue"] {
+  --app-primary: #2c5282; --app-primary-dark: #1e3a5f;
+  --el-color-primary: #2c5282;
+  --el-color-primary-light-3: #6b86a8;
+  --el-color-primary-light-5: #96a8c0;
+  --el-color-primary-light-7: #c0cbda;
+  --el-color-primary-light-8: #d5dce6;
+  --el-color-primary-light-9: #eaeef2;
+  --el-color-primary-dark-2: #234268;
+}
+[data-theme="azure"] {
+  --app-primary: #2e75b6; --app-primary-dark: #1b4f80;
+  --el-color-primary: #2e75b6;
+  --el-color-primary-light-3: #6d9ecc;
+  --el-color-primary-light-5: #96bada;
+  --el-color-primary-light-7: #c0d6e9;
+  --el-color-primary-light-8: #d5e3f0;
+  --el-color-primary-light-9: #eaf1f8;
+  --el-color-primary-dark-2: #255e92;
+}
+[data-theme="teal"] {
+  --app-primary: #0e8a7d; --app-primary-dark: #0a5b55;
+  --el-color-primary: #0e8a7d;
+  --el-color-primary-light-3: #56ada4;
+  --el-color-primary-light-5: #86c4be;
+  --el-color-primary-light-7: #b7dcd8;
+  --el-color-primary-light-8: #cfe8e5;
+  --el-color-primary-light-9: #e7f3f2;
+  --el-color-primary-dark-2: #0b6e64;
+}
+[data-theme="green"] {
+  --app-primary: #2f8f4e; --app-primary-dark: #1d6034;
+  --el-color-primary: #2f8f4e;
+  --el-color-primary-light-3: #6db183;
+  --el-color-primary-light-5: #97c7a6;
+  --el-color-primary-light-7: #c1ddca;
+  --el-color-primary-light-8: #d5e9dc;
+  --el-color-primary-light-9: #eaf4ed;
+  --el-color-primary-dark-2: #26723e;
+}
+[data-theme="violet"] {
+  --app-primary: #7356c8; --app-primary-dark: #4b3590;
+  --el-color-primary: #7356c8;
+  --el-color-primary-light-3: #9d89d8;
+  --el-color-primary-light-5: #b9aae4;
+  --el-color-primary-light-7: #d5ccee;
+  --el-color-primary-light-8: #e3ddf4;
+  --el-color-primary-light-9: #f1eefa;
+  --el-color-primary-dark-2: #5c45a0;
+}
+[data-theme="crimson"] {
+  --app-primary: #c0392b; --app-primary-dark: #8b2820;
+  --el-color-primary: #c0392b;
+  --el-color-primary-light-3: #d3746b;
+  --el-color-primary-light-5: #e09c95;
+  --el-color-primary-light-7: #ecc4bf;
+  --el-color-primary-light-8: #f2d7d5;
+  --el-color-primary-light-9: #f9ebea;
+  --el-color-primary-dark-2: #9a2e22;
+}
+[data-theme="graphite"] {
+  --app-primary: #4b5563; --app-primary-dark: #2b3440;
+  --el-color-primary: #4b5563;
+  --el-color-primary-light-3: #818892;
+  --el-color-primary-light-5: #a5aab1;
+  --el-color-primary-light-7: #c9ccd0;
+  --el-color-primary-light-8: #dbdde0;
+  --el-color-primary-light-9: #edeeef;
+  --el-color-primary-dark-2: #3c444f;
+}
+
+/* ==================== 基础布局 ==================== */
+* { box-sizing: border-box; }
+html, body, #app { height: 100%; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; background: #f5f7fa; }
+.app-header { background: linear-gradient(90deg, var(--app-primary-dark), var(--app-primary)); color: #fff; padding: 0 24px; height: 68px; display: flex; align-items: center; justify-content: space-between; transition: background .25s; }
+.app-header h1 { font-size: 24px; margin: 0; font-weight: 700; letter-spacing: .5px; }
+.layout { display: flex; height: calc(100vh - 68px); }
+.sidebar { width: 208px; background: #fff; border-right: 1px solid #e8edf3; padding: 10px 0; overflow: auto;
+  transition: width .18s ease; }
+/* add by ydlixd 20261208：大屏/全屏时菜单可收缩为图标栏，宽度让给内容区 */
+.layout.sidebar-collapsed .sidebar { width: 64px; }
+.content { flex: 1; padding: 20px; overflow: auto; }
+.card { background: #fff; border-radius: 8px; padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 2px 10px rgba(30, 58, 95, .07); }
+.hint { color: #8492a6; font-size: 12.5px; line-height: 1.7; }
+
+/* ==================== 右上角主题色切换 ==================== */
+.theme-trigger { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border: 1px solid rgba(255,255,255,.5); border-radius: 14px; background: rgba(255,255,255,.14); color: #fff; font-size: 13px; cursor: pointer; transition: background .2s; }
+.theme-trigger:hover { background: rgba(255,255,255,.28); }
+.theme-item { display: inline-flex; align-items: center; gap: 9px; min-width: 116px; }
+.theme-dot { width: 15px; height: 15px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); flex: none; }
+.theme-check { margin-left: auto; color: var(--el-color-primary); }
+.theme-tip { padding: 6px 16px 2px; font-size: 12px; color: #909399; border-top: 1px solid #ebeef5; }
+
+/* ==================== 工作台大屏（深色）模式：左侧菜单与外壳同步变深 ==================== */
+html.dark body { background: #0b1b2b; }
+html.dark .layout { background: #0b1b2b; }
+html.dark .sidebar {
+  background: #0f2237;
+  border-right: 1px solid #1f3b57;
+}
+html.dark .sidebar .el-menu {
+  background: transparent;
+  border-right: none;
+}
+html.dark .sidebar .el-menu-item {
+  color: #b6c9de;
+  background: transparent;
+}
+html.dark .sidebar .el-menu-item .el-icon { color: inherit; }
+html.dark .sidebar .el-menu-item:hover {
+  background: rgba(56, 189, 248, .10);
+  color: #dbeafe;
+}
+html.dark .sidebar .el-menu-item.is-active {
+  background: rgba(56, 189, 248, .16);
+  color: #38bdf8;
+  box-shadow: inset 3px 0 0 #38bdf8;
+}
+html.dark .sidebar .side-foot { color: #6b8199; }
+html.dark .sidebar::-webkit-scrollbar { width: 8px; }
+html.dark .sidebar::-webkit-scrollbar-thumb { background: #1f3b57; border-radius: 4px; }
+
+/* ==================== 深色模式（右上角「主题色 → 深色」） ====================
+   给 <html> 加 dark 类，Element Plus 深浅色变量自动跟随；
+   下面补充自定义组件与容器（卡片、表格、标签、表单、登录页）的深色外观。 */
+html.dark {
+  color-scheme: dark;
+  --dk-bg: #0b1b2b;
+  --dk-surface: #12293f;
+  --dk-surface-2: #16324c;
+  --dk-border: #1f3b57;
+  --dk-text: #e6eef8;
+  --dk-text-2: #c7d5e5;
+  --dk-muted: #8fa6bf;
+  --dk-accent: #7dd3fc;
+}
+html.dark body { background: var(--dk-bg); color: var(--dk-text); }
+html.dark .layout { background: var(--dk-bg); }
+html.dark .content { background: var(--dk-bg); }
+
+/* 卡片与标题 */
+html.dark .card,
+html.dark .chart-box,
+html.dark .stat,
+html.dark .panel {
+  background: var(--dk-surface);
+  border: 1px solid var(--dk-border);
+  box-shadow: none;
+  color: var(--dk-text);
+}
+html.dark .card h3, html.dark .card h4 { color: var(--dk-accent); }
+html.dark .card-head h3 { color: var(--dk-text); }
+html.dark .crumb { color: var(--dk-muted); }
+html.dark .crumb b { color: var(--dk-text); }
+html.dark .hint, html.dark .mini-note { color: var(--dk-muted); }
+html.dark .empty { color: #7b8ca3; }
+html.dark .divider { background: var(--dk-border); }
+html.dark .syntax, html.dark .steps {
+  background: var(--dk-surface-2); border-color: var(--dk-border); color: var(--dk-text-2);
+}
+html.dark .syntax code { background: #0f2436; color: var(--dk-accent); }
+html.dark .para { color: var(--dk-text-2); }
+html.dark .mono, html.dark .log-box { background: #0d1f31; color: #c9d6e5; }
+
+/* 表格 */
+html.dark .table th {
+  background: var(--dk-surface-2); color: var(--dk-muted); border-color: var(--dk-border);
+}
+html.dark .table td { color: var(--dk-text); border-color: var(--dk-border); }
+html.dark .table tbody tr:hover td { background: var(--dk-surface-2); }
+html.dark .table .code-inline, html.dark .code-inline {
+  background: var(--dk-surface-2); color: #cfe3ff; border: 1px solid var(--dk-border);
+}
+
+/* 标签 */
+html.dark .tag { background: var(--dk-surface-2); color: var(--dk-text-2); border-color: var(--dk-border); }
+html.dark .tag.blue { background: rgba(56,189,248,.16); color: #7dd3fc; border-color: rgba(56,189,248,.35); }
+html.dark .tag.green { background: rgba(52,211,153,.16); color: #6ee7b7; border-color: rgba(52,211,153,.35); }
+html.dark .tag.orange { background: rgba(251,191,36,.16); color: #fcd34d; border-color: rgba(251,191,36,.35); }
+html.dark .tag.red { background: rgba(248,113,113,.18); color: #fca5a5; border-color: rgba(248,113,113,.35); }
+html.dark .tag.gray { background: rgba(148,163,184,.18); color: #cbd5e1; border-color: rgba(148,163,184,.3); }
+html.dark .tag.line { background: transparent; color: var(--dk-text-2); }
+
+/* 统计卡与图表 */
+html.dark .stat .label, html.dark .stat .sub { color: var(--dk-muted); }
+html.dark .stat .value { color: var(--dk-accent); }
+html.dark .bars .bt { background: var(--dk-surface-2); }
+html.dark .legend .nm, html.dark .legend .pc, html.dark .axis { color: var(--dk-muted); }
+html.dark .donut .track { stroke: var(--dk-surface-2); }
+
+/* 提示条 */
+html.dark .banner { border-color: var(--dk-border); }
+html.dark .banner.info { background: rgba(56,189,248,.12); color: #a9d6f5; }
+html.dark .banner.warn { background: rgba(251,191,36,.12); color: #f5d98b; }
+html.dark .banner.danger { background: rgba(248,113,113,.14); color: #f3b0b0; }
+
+/* 原生表单控件 */
+html.dark .input, html.dark .select, html.dark .textarea {
+  background: var(--dk-surface-2); border-color: var(--dk-border); color: var(--dk-text);
+}
+html.dark .field > label, html.dark .inline-form label { color: var(--dk-text-2); }
+
+/* Element Plus 组件微调（变量之外的容器） */
+html.dark .el-table th.el-table__cell {
+  background: var(--dk-surface-2) !important; color: var(--dk-muted) !important;
+  border-color: var(--dk-border) !important;
+}
+html.dark .el-table td.el-table__cell { border-color: var(--dk-border) !important; }
+html.dark .el-table, html.dark .el-table tr, html.dark .el-table__body-wrapper { background: transparent; }
+html.dark .el-table__empty-text { color: var(--dk-muted); }
+html.dark .el-drawer, html.dark .el-dialog { background: var(--dk-surface); }
+html.dark .el-drawer__header, html.dark .el-dialog__title { color: var(--dk-text); }
+html.dark .el-descriptions { --el-descriptions-table-border: 1px solid var(--dk-border); }
+html.dark .el-descriptions__body, html.dark .el-descriptions__cell { background: var(--dk-surface); color: var(--dk-text); }
+html.dark .el-pagination { --el-pagination-bg-color: transparent; --el-pagination-text-color: var(--dk-text-2); }
+html.dark .el-popper.is-light, html.dark .el-dropdown__popper, html.dark .el-select-dropdown {
+  background: #16324c; border-color: var(--dk-border);
+}
+html.dark .el-dropdown-menu { background: #16324c; }
+html.dark .el-dropdown-menu__item { color: var(--dk-text-2); }
+html.dark .el-dropdown-menu__item:not(.is-disabled):hover { background: #1d4463; color: #e6f2ff; }
+html.dark .theme-tip { color: var(--dk-muted); border-top-color: var(--dk-border); }
+html.dark .el-message-box { background: var(--dk-surface); border-color: var(--dk-border); }
+html.dark .el-message-box__title, html.dark .el-message-box__message { color: var(--dk-text); }
+
+/* 登录页与激活页 */
+html.dark .login-page { background: radial-gradient(1200px 600px at 20% 0%, #14304f 0%, #0b1b2b 45%, #06101d 100%); }
+html.dark .login-card {
+  background: #12293f; border: 1px solid var(--dk-border); box-shadow: 0 18px 48px rgba(0,0,0,.45);
+  color: var(--dk-text);
+}
+html.dark .login-brand h1 { color: var(--dk-text); }
+html.dark .login-brand .sub, html.dark .login-foot { color: var(--dk-muted); }
+html.dark .login-card .input { background: var(--dk-surface-2); border-color: var(--dk-border); color: var(--dk-text); }
+html.dark .login-card .kv, html.dark .login-card .hint { color: var(--dk-text-2); }
+
+/* 滚动条 */
+html.dark ::-webkit-scrollbar { width: 10px; height: 10px; }
+html.dark ::-webkit-scrollbar-track { background: #0d1f31; }
+html.dark ::-webkit-scrollbar-thumb { background: #24405c; border-radius: 5px; }
+html.dark ::-webkit-scrollbar-thumb:hover { background: #2f5578; }
+
+/* ---------- 深色模式：扫描卡片、弹窗、抽屉、预览等 proto 组件 ---------- */
+html.dark .scan-row {
+  background: var(--dk-surface); border-color: var(--dk-border);
+  box-shadow: none;
+}
+html.dark .scan-row:hover { background: #16324c; border-color: #2b5c82; }
+html.dark .scan-row.run { background: #123049; }
+html.dark .scan-row .sr-title, html.dark .scan-row b { color: var(--dk-text); }
+html.dark .scan-row .sr-sub, html.dark .scan-row .hint { color: var(--dk-muted); }
+
+html.dark .type-card { background: var(--dk-surface-2); border-color: var(--dk-border); }
+html.dark .type-card:hover { border-color: #2b5c82; }
+html.dark .type-card.on { background: rgba(56,189,248,.12); border-color: var(--dk-accent); }
+html.dark .type-card .tc-d { color: var(--dk-text-2); }
+html.dark .type-card .tc-m { color: var(--dk-muted); }
+html.dark .subpanel { background: #0f2436; border-color: var(--dk-border); }
+html.dark .subpanel label { color: var(--dk-muted); }
+html.dark .badge.req { background: rgba(248,113,113,.16); color: #fca5a5; border-color: rgba(248,113,113,.35); }
+html.dark .badge.opt { background: var(--dk-surface-2); color: var(--dk-muted); border-color: var(--dk-border); }
+html.dark .step .sn { background: var(--dk-surface-2); color: var(--dk-accent); }
+html.dark .step.done .sn { background: var(--dk-accent); color: #062033; }
+html.dark .sum-row { border-bottom-color: var(--dk-border); }
+html.dark .sum-row .k, html.dark .mini-task .mt-s, html.dark .cond.no { color: var(--dk-muted); }
+html.dark .mini-task { border-bottom-color: var(--dk-border); }
+
+html.dark .modal { background: var(--dk-surface); border: 1px solid var(--dk-border); }
+html.dark .modal-head, html.dark .modal-foot { border-color: var(--dk-border); }
+html.dark .modal-head h3, html.dark .drawer-head h3 { color: var(--dk-text); }
+html.dark .drawer { background: var(--dk-surface); border-left: 1px solid var(--dk-border); }
+html.dark .drawer-head, html.dark .drawer-foot { border-color: var(--dk-border); }
+html.dark .toast { background: #16324c; color: var(--dk-text); border-left-color: var(--dk-accent); }
+
+html.dark .btn { background: var(--dk-surface-2); border-color: var(--dk-border); color: var(--dk-text-2); }
+html.dark .btn:hover { background: #1d4463; border-color: #2b5c82; color: #e6f2ff; }
+html.dark .btn.primary { background: var(--app-primary); border-color: var(--app-primary); color: #fff; }
+html.dark .btn.plain { background: transparent; }
+html.dark .btn.link { background: transparent; border-color: transparent; }
+html.dark .btn.warn { background: rgba(251,191,36,.14); border-color: rgba(251,191,36,.35); color: #fcd34d; }
+html.dark .btn.danger { background: rgba(248,113,113,.16); border-color: rgba(248,113,113,.35); color: #fca5a5; }
+
+html.dark .preview-toolbar, html.dark .toolbar {
+  background: var(--dk-surface); border: 1px solid var(--dk-border); color: var(--dk-text-2);
+  box-shadow: none;
+}
+html.dark .frame { background: #0d1f31; }
+html.dark .kv { color: var(--dk-text-2); }
+html.dark .kv b { color: var(--dk-text); }
+html.dark .code-block, html.dark pre { background: #0d1f31; color: #c9d6e5; }
+html.dark .good-code { background: #0f2a1e; color: #b8f0cf; }
+html.dark .steps, html.dark .step-list li { color: var(--dk-text-2); }
+
+/* add by ydlixd 20261209：右上角用户下拉更紧凑（去掉「关于」与「退出登录」之间的大间距） */
+.user-menu .el-dropdown-menu { padding: 4px 0; }
+.user-menu .el-dropdown-menu__item { padding: 4px 14px; line-height: 24px; }
