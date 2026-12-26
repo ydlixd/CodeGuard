@@ -1,0 +1,15 @@
+CodeGuard (码盾)
+Copyright 2026 ydlixd and CodeGuard contributors
+
+This product includes software developed by third parties.
+
+Spring Boot, Spring Framework, MyBatis, H2 Database, Apache POI,
+Apache Commons, Jackson and other dependencies are distributed under
+their respective open source licenses. See the dependency manifests
+for their exact versions and license terms.
+
+Vue, Vite, Element Plus, Pinia, Vue Router, Axios and other frontend
+dependencies are distributed under their respective licenses.
+
+All third-party names and trademarks remain the property of their
+respective owners.

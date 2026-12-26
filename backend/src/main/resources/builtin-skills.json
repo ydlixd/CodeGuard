@@ -1,0 +1,1814 @@
+[
+  {
+    "mode": "regex",
+    "side": "后端",
+    "category": "安全合规",
+    "severity": "高",
+    "extensions": [
+      ".java",
+      ".xml",
+      ".properties",
+      ".yml",
+      ".yaml",
+      ".json",
+      ".sql",
+      ".py",
+      ".js"
+    ],
+    "rules": [
+      {
+        "pattern": "(?i)[A-Za-z0-9_]*(?:password|passwd|pwd|secret|token|access[_-]?key|private[_-]?key)\\s*[:=]\\s*[\\\"'](?!\\$\\{)(?![^\\\"'\\n]{0,80}[\\u4e00-\\u9fa5])[^\\\"'\\n\\s]{6,}[\\\"']",
+        "label": "明文凭据"
+      },
+      {
+        "pattern": "(?i)jdbc:[a-z0-9]+://[^\\\"'\\s]*[?&]password\\s*=",
+        "label": "连接串口令"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "重点确认该凭据是否为生产真实凭据、是否仍在有效期内，以及是否可通过配置中心下发。",
+    "max_files": 30,
+    "id": "SEC-01",
+    "name": "明文凭据 / 数据库连接串硬编码",
+    "description": "源码或配置中发现明文口令、密钥、令牌或带凭据的数据库连接串，一旦源码泄露将直接导致数据泄露。",
+    "basis": "OWASP Top 10:2021 A07 身份识别与认证失败；CWE-798 硬编码凭据；CWE-259 硬编码口令；等保2.0 身份鉴别",
+    "remediation": "立即轮换已泄露凭据；改用配置中心/环境变量或平台加密配置；从源码与仓库历史中清除。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "后端",
+    "category": "安全合规",
+    "severity": "高",
+    "extensions": [
+      ".java",
+      ".js",
+      ".ts",
+      ".vue",
+      ".py"
+    ],
+    "rules": [
+      {
+        "pattern": "(?i)(executeSql|execSql|executeSQL)\\s*\\(",
+        "label": "任意SQL执行方法"
+      },
+      {
+        "pattern": "(?i)@(get|post|request)mapping[^\\n]{0,120}(executeSql|execSql|sql)",
+        "label": "SQL执行接口"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "判断该接口是否对外可达、是否有鉴权与只读限制，给出可验证的攻击路径。",
+    "max_files": 30,
+    "id": "SEC-02",
+    "name": "任意 SQL 执行接口暴露",
+    "description": "存在接收外部输入直接执行 SQL 的接口或方法，可能被用于执行 DDL/DML，造成数据被窃取或破坏。",
+    "basis": "OWASP Top 10:2021 A01 访问控制失效；CWE-862 缺少授权；CWE-94 代码注入",
+    "remediation": "下线该接口或迁移至运维后台；增加平台鉴权、IP 白名单、只读账号与 SQL 白名单；禁止 ${} 拼接。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "后端",
+    "category": "安全合规",
+    "severity": "中",
+    "extensions": [
+      ".xml",
+      ".java"
+    ],
+    "rules": [
+      {
+        "pattern": "\\$\\{\\s*[a-zA-Z_][\\w.]*\\s*\\}",
+        "label": "${} 占位符"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "区分常量白名单 usage 与外部输入拼接，只保留真正由用户可控的注入点。",
+    "max_files": 30,
+    "id": "SEC-03",
+    "name": "MyBatis ${} 占位符拼接",
+    "description": "MyBatis/XML 中使用 ${} 直接替换外部输入，无法参数化，存在 SQL 注入风险。",
+    "basis": "OWASP Top 10:2021 A03 注入；CWE-89 SQL 注入；MyBatis 官方 ${} 安全说明",
+    "remediation": "排序字段与方向改用枚举白名单映射；其他场景统一改为 #{} 参数绑定。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "通用",
+    "category": "安全合规",
+    "severity": "中",
+    "extensions": [
+      ".java",
+      ".js",
+      ".ts",
+      ".vue",
+      ".json",
+      ".properties",
+      ".yml",
+      ".yaml",
+      ".html",
+      ".py",
+      ".jsx",
+      ".tsx"
+    ],
+    "rules": [
+      {
+        "pattern": "https?://(?:10\\.\\d{1,3}\\.|192\\.168\\.|172\\.(?:1[6-9]|2\\d|3[01])\\.|127\\.0\\.0\\.1|localhost)(?:[^\\\"'\\s]*)",
+        "label": "内网地址"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "SEC-04",
+    "name": "内网 / 本地地址硬编码（前后端）",
+    "description": "源码中硬编码内网或本机地址（10.x / 192.168 / 127.0.0.1 / localhost），部署到其他环境会失效；前端构建配置（vite.config 等）属开发期配置，可用扫描配置排除。",
+    "basis": "OWASP Top 10:2021 A05 安全配置错误；CWE-1188 不安全默认配置；配置管理规范",
+    "remediation": "外置到配置中心/环境变量，部署时按环境注入；对目标 URL 做白名单校验。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "后端",
+    "category": "安全合规",
+    "severity": "提示",
+    "extensions": [
+      ".java"
+    ],
+    "rules": [
+      {
+        "pattern": "\\bnew\\s+ObjectInputStream\\s*\\(|\\.readObject\\s*\\(",
+        "label": "原生反序列化"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "SEC-05",
+    "name": "Java 原生反序列化",
+    "description": "使用 Java 原生 ObjectInputStream 反序列化，若输入外部可控可导致远程代码执行。",
+    "basis": "OWASP Top 10:2021 A08 软件与数据完整性失败；CWE-502 不可信数据反序列化；CWE Top 25(2024) 第 15 位",
+    "remediation": "改用 JSON 等安全序列化框架；如必须保留，禁止反序列化外部输入并配置 ObjectInputFilter 白名单。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "后端",
+    "category": "安全合规",
+    "severity": "低",
+    "extensions": [
+      ".java",
+      ".py",
+      ".js"
+    ],
+    "rules": [
+      {
+        "pattern": "(?i)(logger|log)\\.(info|debug|warn|error)\\([^\\n)]{0,120}\\b(password|passwd|pwd|token|idcard|mobile)\\b\\s*[,)]",
+        "label": "敏感字段作为日志参数"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "SEC-06",
+    "name": "敏感信息写入日志",
+    "description": "把口令/令牌/身份证/手机号作为日志参数输出；仅在字符串文案里出现关键字不再报告。",
+    "basis": "OWASP Top 10:2021 A09 日志与监控不足；CWE-532 日志信息泄露；个人信息保护法；等保2.0 审计记录保护",
+    "remediation": "日志脱敏后再输出；禁止打印完整请求/响应体与凭据字段。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "后端",
+    "category": "架构分层",
+    "severity": "中",
+    "extensions": [
+      ".java"
+    ],
+    "rules": [
+      {
+        "pattern": "(?i)@(RestController|Controller)",
+        "label": "控制器类"
+      }
+    ],
+    "all_of": [
+      "(?i)class\\s+\\w*Controller\\b",
+      "\\b(JdbcTemplate|SqlSession|getSqlSession)\\b"
+    ],
+    "path_pattern": "",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "ARCH-01",
+    "name": "Controller 直连数据库",
+    "description": "控制器层直接使用 JdbcTemplate / SqlSession 执行 SQL，绕过 Service 与 Mapper 分层。",
+    "basis": "CWE-1061 缺少封装；分层架构规范；《阿里巴巴 Java 开发手册》应用分层",
+    "remediation": "下沉为 Service + Mapper(XML)，复用平台分页与方言处理；控制器只负责编排。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "后端",
+    "category": "架构分层",
+    "severity": "中",
+    "extensions": [],
+    "rules": [
+      {
+        "pattern": ".",
+        "label": "可疑路径"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "(?i)src/main/(?:java|resources)/.*(?:/sandbox|/test|/tests|/bak|/backup|/temp|/tmp|/copy|sandbox_|_bak|\\.bak)",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "ARCH-02",
+    "name": "沙箱 / 备份代码混入生产源码树",
+    "description": "src/main 下存在 sandbox、test、bak、备份或临时代码，违反生产代码纯净性要求。",
+    "basis": "CWE-1057 数据访问未抽象；CWE-540 源码泄露；代码库整洁性规范",
+    "remediation": "迁移至 src/test 或独立测试工程，生产包剔除；沙箱类增加环境开关并默认关闭。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "后端",
+    "category": "架构分层",
+    "severity": "低",
+    "extensions": [
+      ".java"
+    ],
+    "rules": [],
+    "all_of": [],
+    "path_pattern": "(?i)(Controller|Action)\\.java$",
+    "kind": "large_file",
+    "threshold": 1500,
+    "prompt": "",
+    "max_files": 30,
+    "id": "ARCH-03",
+    "name": "控制层承担业务逻辑",
+    "description": "控制器方法中出现大段业务计算或事务操作，分层职责不清，难以测试与复用。",
+    "basis": "CWE-1061 缺少封装；单一职责；《阿里巴巴 Java 开发手册》应用分层",
+    "remediation": "将业务规则下沉至 Service/领域对象，控制器保持轻量。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "后端",
+    "category": "事务一致性",
+    "severity": "中",
+    "extensions": [
+      ".java"
+    ],
+    "rules": [
+      {
+        "pattern": "@Transactional",
+        "label": "事务注解"
+      }
+    ],
+    "all_of": [
+      "@Transactional"
+    ],
+    "path_pattern": "",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "TX-01",
+    "name": "@Transactional 未声明 rollbackFor",
+    "description": "使用 @Transactional 但未声明 rollbackFor=Exception.class，受检异常默认不回滚。",
+    "basis": "CWE-460 缺少异常安全处理；Spring 事务规范（rollbackFor）；《Java 开发规范》2 异常规约",
+    "remediation": "统一使用 @Transactional(rollbackFor = Exception.class)，并结合评审补全边界。",
+    "none_of": [
+      "rollbackFor"
+    ],
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "后端",
+    "category": "异常与日志",
+    "severity": "中",
+    "extensions": [
+      ".java",
+      ".py",
+      ".js",
+      ".ts"
+    ],
+    "rules": [
+      {
+        "pattern": "catch\\s*\\([^)]*\\)\\s*\\{\\s*(?://[^\\n]*\\n\\s*)?\\}",
+        "label": "空catch"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "EXC-01",
+    "name": "空 catch 吞异常",
+    "description": "catch 块为空或仅有无意义语句，异常被静默吞掉，故障无法定位。",
+    "basis": "OWASP Top 10:2021 A09；CWE-390 检测到错误但未处理；CWE-1069 空 catch；《阿里巴巴 Java 开发手册》异常规约；《Java 日志规范》4.3",
+    "remediation": "至少记录日志并保留上下文；可恢复场景写明降级说明。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "后端",
+    "category": "异常与日志",
+    "severity": "中",
+    "extensions": [
+      ".java",
+      ".py",
+      ".js"
+    ],
+    "rules": [
+      {
+        "pattern": "(?i)return[^\\n]{0,120}(e|ex|err(or)?)\\.getMessage\\s*\\(",
+        "label": "异常信息外泄"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "EXC-03",
+    "name": "异常信息直接返回前端",
+    "description": "将 e.getMessage() 或堆栈作为响应返回，泄露内部实现细节。",
+    "basis": "OWASP Top 10:2021 A04 不安全设计；CWE-209 错误信息泄露；CWE-200 信息暴露",
+    "remediation": "对外返回统一错误码与通用提示，详细堆栈只写服务端日志。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "后端",
+    "category": "异常与日志",
+    "severity": "中",
+    "extensions": [
+      ".java"
+    ],
+    "rules": [
+      {
+        "pattern": "System\\.(out|err)\\.print(ln)?\\s*\\(",
+        "label": "System.out"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "LOG-01",
+    "name": "System.out / System.err 输出",
+    "description": "使用 System.out/err 打印调试信息，未纳入统一日志框架与级别控制。",
+    "basis": "CWE-532；《阿里巴巴 Java 开发手册》日志规约；《Java 日志规范》4.1（统一使用 SLF4J）",
+    "remediation": "统一改用 SLF4J Logger，按场景选择 info/debug/error。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "后端",
+    "category": "异常与日志",
+    "severity": "中",
+    "extensions": [
+      ".java"
+    ],
+    "rules": [
+      {
+        "pattern": "\\.printStackTrace\\s*\\(",
+        "label": "printStackTrace"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "LOG-02",
+    "name": "printStackTrace 直接打印",
+    "description": "调用 printStackTrace 输出到标准错误，日志不可收集且可能被截断。",
+    "basis": "CWE-209 错误信息泄露；CWE-532；《Java 日志规范》3.1（异常必须带堆栈）",
+    "remediation": "改用 logger.error(msg, e) 并记录业务上下文。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "后端",
+    "category": "数据库与 SQL",
+    "severity": "低",
+    "extensions": [
+      ".java",
+      ".xml",
+      ".sql",
+      ".py"
+    ],
+    "rules": [
+      {
+        "pattern": "(?i)\\bselect\\s+\\*",
+        "label": "SELECT *"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "SQL-01",
+    "name": "SELECT * 查询",
+    "description": "SQL 使用 SELECT *，字段变更时映射易出错，且传输冗余数据。",
+    "basis": "CWE-213 敏感信息暴露；CWE-1059 缺少文档化说明；《阿里巴巴 Java 开发手册》MySQL 规约；《数据库开发规范》SQL 编写规范第 4 条（严禁 select *）",
+    "remediation": "改为显式列清单，与结果映射字段保持一致。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "后端",
+    "category": "数据库与 SQL",
+    "severity": "低",
+    "extensions": [
+      ".xml",
+      ".java",
+      ".sql"
+    ],
+    "rules": [
+      {
+        "pattern": "(?i)\\b(ifnull|nvl|rownum|date_format|group_concat|find_in_set|convert)\\b",
+        "label": "方言函数"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "SQL-02",
+    "name": "数据库方言不兼容",
+    "description": "使用 IFNULL / SUBSTR / ROWNUM 等方言函数或语法，在 Oracle/MySQL 双库环境下行为不一致。",
+    "basis": "CWE-1099 数据访问方式不一致；数据库方言兼容规范；《数据库开发规范》性能优化",
+    "remediation": "使用平台方言函数或统一 SQL 片段，并在 ref-oracle/ref-mysql 双库回归。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "后端",
+    "category": "数据库与 SQL",
+    "severity": "提示",
+    "extensions": [
+      ".java",
+      ".xml"
+    ],
+    "rules": [
+      {
+        "pattern": "(?i)\\bin\\s*\\(\\s*[\\\"']?\\s*\\$\\{|\\bin\\s*\\(\\s*\\\"\\s*\\+",
+        "label": "IN 拼接"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "SQL-03",
+    "name": "手写 IN 占位符拼接",
+    "description": "手工拼接 IN 条件占位符，易出错且可能产生注入或 SQL 过长。",
+    "basis": "OWASP Top 10:2021 A03 注入；CWE-89；CWE-943 数据查询逻辑不当",
+    "remediation": "统一使用 MyBatis <foreach> 或平台条件构造器。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "后端",
+    "category": "并发与资源",
+    "severity": "高",
+    "extensions": [
+      ".java"
+    ],
+    "rules": [
+      {
+        "pattern": "new\\s+Thread\\s*\\(\\s*(?!r\\s*[,)])",
+        "label": "请求链路 new Thread"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "CONC-01",
+    "name": "请求链路中 new Thread",
+    "description": "请求链路中直接创建裸线程；线程池 ThreadFactory 内的命名线程不报告。",
+    "basis": "CWE-821 线程同步不正确；CWE-400 资源耗尽；《阿里巴巴 Java 开发手册》线程池规约；《Java 开发规范》1.6",
+    "remediation": "提交到平台受管线程池/异步任务框架，返回任务 ID 供查询与补偿。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "后端",
+    "category": "并发与资源",
+    "severity": "中",
+    "extensions": [
+      ".java"
+    ],
+    "rules": [
+      {
+        "pattern": "\\bExecutors\\.new(FixedThreadPool|CachedThreadPool|SingleThreadExecutor|ScheduledThreadPool)\\s*\\(",
+        "label": "方法内建池"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "CONC-02",
+    "name": "每请求创建线程池",
+    "description": "在方法内部通过 Executors 创建线程池，每次请求都新建，极易导致线程与内存泄漏。",
+    "basis": "CWE-400 资源耗尽；CWE-772 资源未释放；《阿里巴巴 Java 开发手册》并发处理",
+    "remediation": "改为全局受管 ThreadPoolTaskExecutor，限制核心/最大线程与队列并优雅关闭。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "后端",
+    "category": "并发与资源",
+    "severity": "提示",
+    "extensions": [
+      ".java"
+    ],
+    "rules": [
+      {
+        "pattern": "(?:static\\s+)?(?:final\\s+)?SimpleDateFormat\\s+\\w+\\s*=\\s*new\\s+SimpleDateFormat",
+        "label": "SimpleDateFormat 作为字段/静态成员"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "CONC-03",
+    "name": "SimpleDateFormat 频繁实例化",
+    "description": "SimpleDateFormat 作为字段或静态成员被多线程共享（非线程安全）；方法内局部使用不报告。",
+    "basis": "CWE-362 竞态条件；CWE-366 线程内数据竞争；JDK 文档 SimpleDateFormat 非线程安全",
+    "remediation": "使用 DateTimeFormatter 常量或 ThreadLocal 封装。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "后端",
+    "category": "并发与资源",
+    "severity": "低",
+    "extensions": [
+      ".java"
+    ],
+    "rules": [
+      {
+        "pattern": "(?m)^(?!\\s*try\\s*\\()[^\\n]*\\bnew\\s+(FileInputStream|FileOutputStream|InputStreamReader|OutputStreamWriter|Socket)\\s*\\(",
+        "label": "未纳入 try-with-resources 的资源创建"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "CONC-04",
+    "name": "资源未关闭",
+    "description": "资源创建未包在 try-with-resources 中；已使用 try ( … ) 的写法不再报告。",
+    "basis": "CWE-404 资源未释放；CWE-772 资源未正确释放；CWE Top 25(2024) 第 24 位；《阿里巴巴 Java 开发手册》资源释放",
+    "remediation": "改用 try-with-resources 或在 finally 中关闭。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "后端",
+    "category": "代码质量",
+    "severity": "中",
+    "extensions": [],
+    "rules": [
+      {
+        "pattern": ".",
+        "label": "缺失测试目录"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "(?i)(^|/)src/test(/|$)",
+    "kind": "missing_dir",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "QA-01",
+    "name": "单元测试覆盖严重不足",
+    "description": "源码包中未发现测试目录或测试类，核心业务链路缺少自动化回归保障。",
+    "basis": "工程实践基线：核心链路应具备单元/集成测试并纳入 CI",
+    "remediation": "为计税、开票、权限等核心链路补齐测试并接入 CI 门禁。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "后端",
+    "category": "代码质量",
+    "severity": "提示",
+    "extensions": [
+      ".java",
+      ".js",
+      ".ts",
+      ".vue",
+      ".py",
+      ".cs",
+      ".go"
+    ],
+    "rules": [
+      {
+        "pattern": "\\b(TODO|FIXME|XXX)\\b",
+        "label": "待办标记"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "QA-02",
+    "name": "TODO / FIXME 技术债遗留",
+    "description": "代码中遗留 TODO/FIXME/XXX 标记，未完成事项未纳入跟踪。",
+    "basis": "CWE-1057；技术债管理规范；SonarQube 规则 S1135（TODO 可追踪）",
+    "remediation": "登记技术债清单，明确责任人与迭代，按优先级逐步清零。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "后端",
+    "category": "代码质量",
+    "severity": "低",
+    "extensions": [
+      ".java",
+      ".py",
+      ".js",
+      ".ts",
+      ".vue",
+      ".cs",
+      ".go"
+    ],
+    "rules": [
+      {
+        "pattern": ".",
+        "label": "超大文件"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "",
+    "kind": "large_file",
+    "threshold": 1000,
+    "prompt": "",
+    "max_files": 30,
+    "id": "QA-03",
+    "name": "超大类 / 超长文件",
+    "description": "单文件超过 1000 行，职责过重，可维护性与回归风险高。",
+    "basis": "CWE-1077 圈复杂度高；CWE-1080 文件过大；SonarQube 规则 S104；《阿里巴巴 Java 开发手册》单一职责",
+    "remediation": "按领域拆分服务与上下文对象，抽取公共逻辑。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "后端",
+    "category": "代码质量",
+    "severity": "提示",
+    "extensions": [
+      ".java"
+    ],
+    "rules": [
+      {
+        "pattern": "\\bStringBuffer\\s+[a-zA-Z_]\\w*\\s*=",
+        "label": "StringBuffer"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "QA-04",
+    "name": "局部变量使用 StringBuffer",
+    "description": "局部变量使用线程安全的 StringBuffer，存在不必要的同步开销。",
+    "basis": "CWE-1059；《阿里巴巴 Java 开发手册》字符串操作规约",
+    "remediation": "批量替换为 StringBuilder。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "前端",
+    "category": "安全合规",
+    "severity": "高",
+    "extensions": [
+      ".js",
+      ".jsx",
+      ".ts",
+      ".tsx",
+      ".vue",
+      ".html",
+      ".json"
+    ],
+    "rules": [
+      {
+        "pattern": "(?i)\\b(V[_-]?Token|auth[_-]?token|access[_-]?token)\\b\\s*[:=]\\s*[\\\"'][^\\\"'\\n]{8,}[\\\"']",
+        "label": "明文Token"
+      },
+      {
+        "pattern": "\\bBearer\\s+[A-Za-z0-9._~+/=-]{16,}",
+        "label": "Bearer令牌"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "确认令牌是否为生产有效凭据、泄露范围，并给出吊销与替代方案。",
+    "max_files": 30,
+    "id": "FE-SEC-01",
+    "name": "前端源码明文令牌 / 凭据",
+    "description": "前端源码中出现长效令牌、Bearer Token 或明文凭据，任何访问者均可直接读取复用。",
+    "basis": "OWASP Top 10:2021 A07；CWE-798；前端构建安全规范",
+    "remediation": "立即吊销并轮换该令牌；改由后端按登录态动态下发短期令牌；前端源码禁止出现任何长期凭据。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "前端",
+    "category": "安全合规",
+    "severity": "高",
+    "extensions": [
+      ".js",
+      ".jsx",
+      ".ts",
+      ".tsx",
+      ".vue",
+      ".html"
+    ],
+    "rules": [
+      {
+        "pattern": "(?i)(executeSql|execSql|sqlExecute)\\s*\\(",
+        "label": "SQL执行调用"
+      },
+      {
+        "pattern": "(?i)<textarea[^>]*(sql|SQL)|placeholder\\s*=\\s*[\\\"'][^\\\"']*(SQL|sql)",
+        "label": "SQL输入框"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "判断是否可在生产访问、是否需要登录，以及后端对应接口是否有限制。",
+    "max_files": 30,
+    "id": "FE-SEC-02",
+    "name": "前端任意 SQL 执行界面",
+    "description": "前端页面提供自由 SQL 输入框并执行，与后端任意 SQL 接口构成完整攻击链。",
+    "basis": "OWASP Top 10:2021 A03 注入；CWE-89；CWE-200 信息暴露",
+    "remediation": "生产构建移除该页面与路由；后端同步下线或迁移至运维后台并加鉴权、白名单与只读账号。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "前端",
+    "category": "安全合规",
+    "severity": "中",
+    "extensions": [
+      ".js",
+      ".jsx",
+      ".ts",
+      ".tsx",
+      ".vue",
+      ".html"
+    ],
+    "rules": [
+      {
+        "pattern": "dangerouslySetInnerHTML\\s*=|v-html\\s*=",
+        "label": "富文本直插"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "FE-SEC-03",
+    "name": "富文本直插未净化",
+    "description": "使用 dangerouslySetInnerHTML / v-html 直接渲染外部内容，未做 HTML 净化，存在 XSS。",
+    "basis": "OWASP Top 10:2021 A03 注入；CWE-79 跨站脚本；CWE Top 25(2024) 第 2 位",
+    "remediation": "统一封装 SafeHtml 组件，渲染前使用 DOMPurify.sanitize 白名单过滤。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "前端",
+    "category": "安全合规",
+    "severity": "中",
+    "extensions": [
+      ".js",
+      ".ts",
+      ".vue"
+    ],
+    "rules": [
+      {
+        "pattern": "(?s)\\.catch\\s*\\(\\s*(?:function\\s*)?\\([^)]*\\)\\s*(?:=>)?\\s*\\{[^{}]{0,200}(?:console\\.(log|error)|return\\s*\\{\\s*(?:code|data)\\s*:)",
+        "label": "吞异常"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "FE-SEC-04",
+    "name": "请求层吞没异常",
+    "description": "请求封装中 catch 后把错误当作成功返回，或仅 console 输出，导致 401/业务错误被掩盖。",
+    "basis": "OWASP Top 10:2021 A09 日志与监控不足；CWE-390 未处理错误条件",
+    "remediation": "非 2xx 一律 reject 并做全局提示；401 触发续期或跳转登录；禁止在 catch 中返回伪造成功数据。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "前端",
+    "category": "依赖治理",
+    "severity": "中",
+    "extensions": [
+      ".json"
+    ],
+    "rules": [
+      {
+        "pattern": "(?i)\\\"axios\\\"\\s*:\\s*\\\"[~^]?(?:0\\.|1\\.[0-6]\\.)",
+        "label": "旧版axios"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "(?i)package\\.json$",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "FE-DEP-01",
+    "name": "axios 版本过旧",
+    "description": "package.json 声明的 axios 版本过旧（0.x / 1.6 以下），存在已知安全漏洞。",
+    "basis": "OWASP Top 10:2021 A06 易受攻击和过时的组件；CWE-1104 使用未维护的第三方组件",
+    "remediation": "分批升级至 axios ≥1.7 并锁定版本，升级后做上传/下载/导出回归。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "前端",
+    "category": "依赖治理",
+    "severity": "中",
+    "extensions": [
+      ".html"
+    ],
+    "rules": [
+      {
+        "pattern": "(?i)react(?:-dom)?(?:\\.development|\\.production)?(?:\\.min)?\\.js[^\\n]{0,60}16\\.",
+        "label": "React 16 UMD"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "(?i)(index|entry)\\.html$",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "FE-DEP-02",
+    "name": "React UMD 运行时版本过旧",
+    "description": "index.html 以 UMD 方式加载的 React 运行时版本停留在 16.x，与现代化声明与依赖治理要求不一致。",
+    "basis": "OWASP Top 10:2021 A06；CWE-1104",
+    "remediation": "确认目标版本后统一升级 UMD 运行时与 package.json 声明到同一受支持版本；补充版本升级回归。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "前端",
+    "category": "依赖治理",
+    "severity": "低",
+    "extensions": [
+      ".json"
+    ],
+    "rules": [
+      {
+        "pattern": "(?i)\\\"(webpack|gulp)\\\"\\s*:\\s*\\\"[~^]?(4\\.|3\\.|2\\.)",
+        "label": "旧构建工具"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "(?i)package\\.json$",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "FE-DEP-03",
+    "name": "构建工具链停止维护",
+    "description": "依赖 webpack 4 / babel 6 等已停止维护的构建工具链。",
+    "basis": "OWASP Top 10:2021 A06；CWE-1104",
+    "remediation": "制定升级路线（webpack 5 / 现代脚手架），先在单个应用试点。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "前端",
+    "category": "工程化",
+    "severity": "中",
+    "extensions": [],
+    "rules": [
+      {
+        "pattern": ".",
+        "label": "缺失ESLint配置"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "(?i)(^|/)\\.eslintrc(\\.js|\\.json|\\.yml)?$|(^|/)eslint\\.config\\.(js|mjs|cjs)$",
+    "kind": "missing_file",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "FE-ENG-01",
+    "name": "无 ESLint / 无质量门禁",
+    "description": "源码包中未发现 ESLint 配置，缺少静态检查与提交前门禁。",
+    "basis": "OWASP ASVS 5.0 V14 配置；DevSecOps 质量门禁；CWE-1053",
+    "remediation": "接入 ESLint（react/recommended + no-debugger/no-console）+ Prettier + husky + CI 检查。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "前端",
+    "category": "工程化",
+    "severity": "中",
+    "extensions": [],
+    "rules": [
+      {
+        "pattern": ".",
+        "label": "构建产物"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "(?i)\\.(zip|bak|orig|swp|tmp)$|\\.min\\.js$|(^|/)dist/|(^|/)build/",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "FE-ENG-02",
+    "name": "构建产物 / 备份文件入库",
+    "description": "源码包中包含 zip、bak、min.js 等构建产物或备份文件。",
+    "basis": "CWE-540 源码中敏感信息；构建产物管理规范",
+    "remediation": "从版本库移除并加 .gitignore（*.zip、*.bak、ucf-publish/、node_modules/）。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "前端",
+    "category": "代码质量",
+    "severity": "中",
+    "extensions": [
+      ".js",
+      ".jsx",
+      ".ts",
+      ".tsx",
+      ".vue"
+    ],
+    "rules": [
+      {
+        "pattern": ".",
+        "label": "超大文件"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "",
+    "kind": "large_file",
+    "threshold": 1000,
+    "prompt": "",
+    "max_files": 30,
+    "id": "FE-QA-01",
+    "name": "巨型组件 / 超长文件",
+    "description": "单个前端文件超过 1000 行，组件职责过多，改动与回归成本高。",
+    "basis": "CWE-1077 圈复杂度高；前端工程规范；SonarQube S104",
+    "remediation": "按容器 + 表单 + 表格 + 弹框拆分组件，抽取 hooks 与纯函数。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "前端",
+    "category": "代码质量",
+    "severity": "中",
+    "extensions": [
+      ".js",
+      ".jsx",
+      ".ts",
+      ".tsx",
+      ".vue"
+    ],
+    "rules": [
+      {
+        "pattern": "\\bdebugger\\b|console\\.(log|debug|info|trace)\\s*\\(",
+        "label": "调试代码"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "FE-QA-02",
+    "name": "调试代码残留",
+    "description": "生产源码中残留 debugger 与 console 输出。",
+    "basis": "CWE-489 遗留调试代码；CWE-215 调试信息泄露；前端工程规范",
+    "remediation": "ESLint 开启 no-debugger(error)、no-console(warn)；构建配置移除 console/debugger。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "前端",
+    "category": "代码质量",
+    "severity": "低",
+    "extensions": [
+      ".js",
+      ".jsx",
+      ".ts",
+      ".tsx",
+      ".vue"
+    ],
+    "rules": [
+      {
+        "pattern": "(?<![=!])(?:==|!=)(?!=)\\s*(?:true|false|0|1|''|\\\"\\\")",
+        "label": "松散相等比较字面量"
+      },
+      {
+        "pattern": "\\bvar\\s+[A-Za-z_$]",
+        "label": "var 声明"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "FE-QA-03",
+    "name": "松散相等 / var 声明",
+    "description": "使用 == / != 与 true/false/0/1/空串比较（严格相等与 == null 判空不报告），或使用 var 声明。",
+    "basis": "CWE-597 使用错误的相等运算符；ESLint eqeqeq / no-var",
+    "remediation": "统一改为 === / !== 与 const/let，存量文件设豁免清单逐步清零。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "前端",
+    "category": "代码质量",
+    "severity": "低",
+    "extensions": [
+      ".js",
+      ".jsx",
+      ".ts",
+      ".tsx",
+      ".vue"
+    ],
+    "rules": [
+      {
+        "pattern": "JSON\\.parse\\s*\\(",
+        "label": "JSON.parse"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "FE-QA-05",
+    "name": "未防护的 JSON.parse",
+    "description": "直接使用 JSON.parse 解析外部输入，异常时会中断流程。",
+    "basis": "CWE-20 输入验证不当；CWE-391 未检查错误条件；前端健壮性规范",
+    "remediation": "封装 safeJsonParse，在边界处捕获异常并返回默认值。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "后端",
+    "category": "提交规范",
+    "severity": "中",
+    "extensions": [],
+    "rules": [
+      {
+        "pattern": ".",
+        "label": "提交规范"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "",
+    "kind": "git_commit",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 30,
+    "id": "GIT-01",
+    "name": "提交信息不符合 Conventional Commits",
+    "description": "提交标题使用个人名/日期前缀或缺少类型前缀，无法按类型追踪变更。",
+    "basis": "Conventional Commits 1.0.0；审计留痕要求；等保2.0 变更管理",
+    "remediation": "接入 commitlint 与提交模板；新提交强制类型前缀；清理历史标题中的个人与日期前缀。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "后端",
+    "category": "依赖治理",
+    "severity": "高",
+    "extensions": [
+      ".xml",
+      ".gradle",
+      ".kts"
+    ],
+    "rules": [
+      {
+        "pattern": "(?s)<artifactId>\\s*log4j-core\\s*</artifactId>\\s*(?:<[^>]+>\\s*){0,4}?<version>\\s*2\\.(?:0(?:\\.\\d+)?|[1-9]\\.\\d+|1[0-6](?:\\.\\d+)?)\\s*</version>",
+        "label": "log4j-core 2.0–2.16（Log4Shell RCE）"
+      },
+      {
+        "pattern": "(?s)<artifactId>\\s*fastjson\\s*</artifactId>\\s*(?:<[^>]+>\\s*){0,4}?<version>\\s*1\\.2\\.(?:\\d|1\\d|2\\d|3\\d|4\\d|5\\d|6\\d|7\\d|80|81|82)(?:\\.\\d+)?\\s*</version>",
+        "label": "fastjson ≤1.2.82（autoType 反序列化）"
+      },
+      {
+        "pattern": "(?s)<artifactId>\\s*spring-(?:core|beans|webmvc|web|context)\\s*</artifactId>\\s*(?:<[^>]+>\\s*){0,4}?<version>\\s*5\\.(?:2\\.(?:1[0-9]|[0-9])|3\\.(?:1[0-7]|[0-9]))\\s*</version>",
+        "label": "Spring Framework 5.2.x <5.2.20 / 5.3.x <5.3.18（Spring4Shell）"
+      },
+      {
+        "pattern": "(?s)<artifactId>\\s*commons-collections\\s*</artifactId>\\s*(?:<[^>]+>\\s*){0,4}?<version>\\s*3\\.[12](?:\\.\\d+)?\\s*</version>",
+        "label": "commons-collections 3.x（反序列化利用链）"
+      },
+      {
+        "pattern": "(?s)<artifactId>\\s*shiro-(?:core|web|spring)\\s*</artifactId>\\s*(?:<[^>]+>\\s*){0,4}?<version>\\s*1\\.[0-7](?:\\.\\d+)?\\s*</version>",
+        "label": "Shiro <1.8.0（rememberMe 反序列化）"
+      },
+      {
+        "pattern": "(?s)<artifactId>\\s*struts2-core\\s*</artifactId>\\s*(?:<[^>]+>\\s*){0,4}?<version>\\s*2\\.(?:[0-4](?:\\.\\d+)?|5\\.(?:[0-9]|1\\d|2\\d))\\s*</version>",
+        "label": "Struts2 2.x <2.5.30（OGNL 远程代码执行）"
+      },
+      {
+        "pattern": "(?s)<artifactId>\\s*xstream\\s*</artifactId>\\s*(?:<[^>]+>\\s*){0,4}?<version>\\s*(?:1\\.[0-3](?:\\.\\d+)?|1\\.4\\.(?:[0-9]|1[0-6])(?:\\.\\d+)?)\\s*</version>",
+        "label": "XStream <1.4.17（反序列化 RCE）"
+      },
+      {
+        "pattern": "(?s)<artifactId>\\s*snakeyaml\\s*</artifactId>\\s*(?:<[^>]+>\\s*){0,4}?<version>\\s*1\\.(?:[0-9]|1\\d|2\\d|30)(?:\\.\\d+)?\\s*</version>",
+        "label": "SnakeYAML <1.31（反序列化）"
+      },
+      {
+        "pattern": "(?s)<artifactId>\\s*jackson-databind\\s*</artifactId>\\s*(?:<[^>]+>\\s*){0,4}?<version>\\s*2\\.(?:9|10)(?:\\.\\d+)?\\s*</version>",
+        "label": "jackson-databind 2.9.x / 2.10.x（多态反序列化）"
+      },
+      {
+        "pattern": "(?s)<artifactId>\\s*commons-beanutils\\s*</artifactId>\\s*(?:<[^>]+>\\s*){0,4}?<version>\\s*(?:1\\.[0-8](?:\\.\\d+)?|1\\.9\\.[0-2])\\s*</version>",
+        "label": "commons-beanutils <1.9.3（反序列化 gadget）"
+      },
+      {
+        "pattern": "(?s)<version>\\s*(?:LATEST|RELEASE|\\*)\\s*</version>|(?s)<version>\\s*\\([^)]*\\)\\s*</version>",
+        "label": "依赖版本不可控（LATEST/RELEASE/开区间）"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "(?i)(^|/)pom\\.xml$",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 60,
+    "id": "MVN-DEP",
+    "name": "后端组件漏洞扫描（Maven / Gradle）",
+    "description": "解析 pom.xml（含 dependencyManagement 声明）与 build.gradle(.kts) 声明的组件，开启 CPCM_SCA_RUN_MAVEN 时进一步用 mvn dependency:tree 取传递依赖；与本地离线漏洞库比对，按组件+版本区间判定命中。",
+    "basis": "OWASP Top 10:2021 A06 易受攻击和过时的组件；CWE-1104；NIST SP 800-218 (SSDF) PW.4",
+    "remediation": "按「升级到修复版本」整改并回归：log4j-core ≥2.17.1（最好 2.20+）；fastjson ≥1.2.83 或迁移 fastjson2；Spring Framework ≥5.3.18 / Spring Boot ≥2.6.6；commons-collections 移除或改用 commons-collections4（并禁用 InvokerTransformer）；Shiro ≥1.8.0 并轮换 rememberMe 密钥；Struts2 ≥2.5.30；XStream ≥1.4.17；SnakeYAML ≥1.31（或 2.x 并用 SafeConstructor）；jackson-databind ≥2.13+；commons-beanutils ≥1.9.3。禁止使用 LATEST/RELEASE/开区间，统一由父 POM 锁定版本，并在 CI 中加入 mvn dependency:tree 与组件漏洞门禁。",
+    "industry": "通用"
+  },
+  {
+    "mode": "regex",
+    "side": "前端",
+    "category": "依赖治理",
+    "severity": "高",
+    "extensions": [
+      ".json",
+      ".yaml",
+      ".lock"
+    ],
+    "rules": [
+      {
+        "pattern": "(?i)\"lodash\"\\s*:\\s*\"[~^]?(?:[0-3]\\.\\d+\\.\\d+|4\\.(?:0|1[0-6])\\.\\d+|4\\.17\\.(?:[0-9]|1[0-9]|20))",
+        "label": "lodash <4.17.21（原型污染 / 命令注入）"
+      },
+      {
+        "pattern": "(?i)\"ejs\"\\s*:\\s*\"[~^]?(?:[0-2]\\.\\d+\\.\\d+|3\\.0\\.\\d+|3\\.1\\.[0-9])",
+        "label": "ejs <3.1.10（模板注入 RCE）"
+      },
+      {
+        "pattern": "(?i)\"express\"\\s*:\\s*\"[~^]?(?:[0-3]\\.\\d+\\.\\d+|4\\.(?:[0-9]|1[0-8])\\.\\d+|4\\.19\\.[01])",
+        "label": "express <4.19.2（开放重定向 / XSS）"
+      },
+      {
+        "pattern": "(?i)\"vm2\"\\s*:\\s*\"[^\"\\s]+\"",
+        "label": "vm2 任意版本（沙箱逃逸 RCE，已停止维护）"
+      },
+      {
+        "pattern": "(?i)\"minimist\"\\s*:\\s*\"[~^]?(?:0\\.\\d+\\.\\d+|1\\.(?:0\\.\\d+|1\\.[0-5]))",
+        "label": "minimist <1.2.6（原型污染）"
+      },
+      {
+        "pattern": "(?i)\"node-fetch\"\\s*:\\s*\"[~^]?(?:1\\.\\d+\\.\\d+|2\\.(?:[0-5]\\.\\d+|6\\.[0-6]))",
+        "label": "node-fetch <2.6.7（Cookie 泄露 / SSRF）"
+      },
+      {
+        "pattern": "(?i)\"request\"\\s*:\\s*\"[^\"\\s]+\"",
+        "label": "request 已废弃（不再修复漏洞）"
+      },
+      {
+        "pattern": "(?i)\"(?!resolved|integrity|from|url|license|homepage)\\w[\\w./@-]*\"\\s*:\\s*\"(?:latest|git\\+|https?://)",
+        "label": "依赖版本不可控（latest / git / URL 直连）"
+      }
+    ],
+    "all_of": [],
+    "path_pattern": "(?i)(^|/)(package\\.json|package-lock\\.json)$",
+    "kind": "regex",
+    "threshold": 0,
+    "prompt": "",
+    "max_files": 60,
+    "id": "NPM-DEP",
+    "name": "前端组件漏洞扫描（npm / yarn / pnpm）",
+    "description": "优先读取 package-lock.json（v2/v3 的 packages 与 v1 的 dependencies，覆盖全部传递依赖），其次 yarn.lock / pnpm-lock.yaml，最后 node_modules 与 package.json 声明；与本地离线漏洞库比对。",
+    "basis": "OWASP Top 10:2021 A06；CWE-1104；NIST SP 800-218 (SSDF) PW.4",
+    "remediation": "按「升级到修复版本」整改并回归：lodash ≥4.17.21；ejs ≥3.1.10；express ≥4.19.2；移除 vm2（改用 isolated-vm 或进程级隔离）；minimist ≥1.2.6；node-fetch ≥2.6.7（或迁移内置 fetch）；request 迁移 axios/undici。锁定版本（提交 package-lock.json），CI 中加入 npm audit --audit-level=high 门禁，并定期批量升级。",
+    "industry": "通用"
+  },
+  {
+    "id": "AUTH-01",
+    "name": "会话固定防护失效",
+    "industry": "通用",
+    "category": "安全合规",
+    "severity": "中",
+    "side": "后端",
+    "mode": "regex",
+    "extensions": [
+      ".java"
+    ],
+    "all_of": [
+      "changeSessionId\\s*\\(|invalidate\\s*\\(\\s*\\)",
+      "catch\\s*\\([^)]*\\)\\s*\\{\\s*\\}"
+    ],
+    "rules": [
+      {
+        "pattern": "changeSessionId\\s*\\(|invalidate\\s*\\(\\s*\\)",
+        "label": "会话轮换"
+      }
+    ],
+    "description": "登录成功处调用会话轮换（changeSessionId / invalidate）却用空 catch 兜底：轮换失败时仍放行登录，会话固定防护失效且无任何痕迹。",
+    "basis": "OWASP Top 10:2021 A07 身份识别与认证失败；CWE-384 会话固定；CWE-613 会话过期不足",
+    "remediation": "轮换失败时记录 warn 并重建会话；无法重建则拒绝登录，不得静默降级。",
+    "kind": "regex",
+    "threshold": 0
+  },
+  {
+    "id": "SEC-07",
+    "name": "敏感文件权限收紧未校验",
+    "industry": "通用",
+    "category": "安全合规",
+    "severity": "中",
+    "side": "后端",
+    "mode": "regex",
+    "extensions": [
+      ".java"
+    ],
+    "rules": [
+      {
+        "pattern": "(?:setReadable|setWritable|setExecutable|setPosixFilePermissions)\\s*\\([^)]*\\)\\s*;",
+        "label": "权限设置返回值被忽略"
+      }
+    ],
+    "description": "对含密钥/凭据的文件调用权限收紧 API 但忽略返回值：Windows 上 setReadable 常直接返回 false 且不抛异常，权限实际未收紧也无人察觉。",
+    "basis": "CWE-732 关键资源权限分配不当；CWE Top 25(2024) 第 22 位；等保2.0 数据保密性",
+    "remediation": "检查返回值，失败时告警并拒绝写入明文；Linux 侧校验 0600。",
+    "kind": "regex",
+    "threshold": 0
+  },
+  {
+    "id": "SEC-08",
+    "name": "临时凭据文件清理失败被忽略",
+    "industry": "通用",
+    "category": "安全合规",
+    "severity": "低",
+    "side": "后端",
+    "mode": "regex",
+    "extensions": [
+      ".java"
+    ],
+    "all_of": [
+      "git-cred|credentials",
+      "catch\\s*\\([^)]*(IOException|Exception)[^)]*\\)\\s*\\{\\s*\\}"
+    ],
+    "rules": [
+      {
+        "pattern": "deleteIfExists\\s*\\([^)]*cred[^)]*\\)",
+        "label": "凭据文件删除"
+      }
+    ],
+    "description": "含明文口令的临时 git 凭据文件在删除失败时被静默忽略，凭据可能残留于数据目录。",
+    "basis": "OWASP Top 10:2021 A02 加密机制失效；CWE-226 敏感信息未释放；CWE-212 敏感信息残留",
+    "remediation": "删除失败记录 warn 与残留路径；启动时兜底清扫 data/tmp。",
+    "kind": "regex",
+    "threshold": 0
+  },
+  {
+    "id": "SUPPLY-01",
+    "name": "构建命令执行被审代码",
+    "industry": "通用",
+    "category": "工程化",
+    "severity": "中",
+    "side": "后端",
+    "mode": "regex",
+    "extensions": [
+      ".java"
+    ],
+    "rules": [
+      {
+        "pattern": "(?i)(?:List\\.of|Arrays\\.asList|new\\s+String\\[\\])\\s*\\(\\s*\\\"(?:mvn|mvnw|gradle|npm|yarn|pnpm|pip|dotnet)\\\"|\\\"dependency:tree\\\"",
+        "label": "调用构建/包管理工具"
+      }
+    ],
+    "description": "对被测仓库执行 mvn/gradle/npm/pip 等构建命令（含 dependency:tree）：构建插件会执行项目自带代码，相当于在审计机上运行不可信代码。",
+    "basis": "CWE-829 引入不可信功能；CWE Top 25(2024) 第 25 位；NIST SP 800-218 (SSDF) PW.4/PW.7；软件供应链安全",
+    "remediation": "默认改为纯文本解析清单文件；确需执行时在无网容器或受限用户下运行，并对 pom 插件做白名单。",
+    "kind": "regex",
+    "threshold": 0
+  },
+  {
+    "id": "LOG-03",
+    "name": "日志使用字符串拼接",
+    "industry": "通用",
+    "category": "异常与日志",
+    "severity": "低",
+    "side": "后端",
+    "mode": "regex",
+    "extensions": [
+      ".java"
+    ],
+    "rules": [
+      {
+        "pattern": "log(?:ger)?\\s*\\.\\s*(?:trace|debug|info|warn|error)\\s*\\(\\s*\\\"[^\\\"]*\\\"\\s*\\+",
+        "label": "日志拼接"
+      }
+    ],
+    "description": "日志用 + 拼接参数，无法关闭且易产生无谓字符串开销，异常场景还会丢失堆栈定位。",
+    "basis": "CWE-532；SLF4J 参数化日志规范；《Java 日志规范》4.2（占位符/条件输出）",
+    "remediation": "改为 {} 占位符并把异常对象作为最后一个参数。",
+    "kind": "regex",
+    "threshold": 0
+  },
+  {
+    "id": "EXC-04",
+    "name": "裸抛 RuntimeException",
+    "industry": "通用",
+    "category": "异常与日志",
+    "severity": "低",
+    "side": "后端",
+    "mode": "regex",
+    "extensions": [
+      ".java"
+    ],
+    "rules": [
+      {
+        "pattern": "throw\\s+new\\s+RuntimeException\\s*\\(",
+        "label": "裸抛 RuntimeException"
+      }
+    ],
+    "description": "直接抛 RuntimeException，缺少业务语义与可追溯错误码，前端只能拿到泛化提示。",
+    "basis": "CWE-397 声明过于宽泛的异常；《阿里巴巴 Java 开发手册》异常规约；《Java 开发规范》2",
+    "remediation": "改用带业务语义的异常类型并保留 cause。",
+    "kind": "regex",
+    "threshold": 0
+  },
+  {
+    "id": "FE-QA-06",
+    "name": "路由参数未校验直接拼接",
+    "industry": "通用",
+    "category": "代码质量",
+    "severity": "低",
+    "side": "前端",
+    "mode": "regex",
+    "extensions": [
+      ".js",
+      ".jsx",
+      ".ts",
+      ".tsx",
+      ".vue"
+    ],
+    "all_of": [
+      "route\\.query",
+      "window\\.open|location\\.href"
+    ],
+    "rules": [
+      {
+        "pattern": "route\\.query\\.[A-Za-z_$]\\w*",
+        "label": "读取路由参数"
+      }
+    ],
+    "description": "直接取 route.query 的值拼进 window.open / location.href，未做格式校验与编码，可被构造为改变跳转目标。",
+    "basis": "OWASP Top 10:2021 A01 访问控制失效；CWE-601 开放重定向；CWE-20 输入验证不当",
+    "remediation": "对参数做白名单校验（如 ^[A-Za-z0-9_-]{1,64}$）并 encodeURIComponent。",
+    "kind": "regex",
+    "threshold": 0
+  },
+  {
+    "id": "PIP-DEP",
+    "name": "Python 组件漏洞扫描",
+    "industry": "通用",
+    "category": "依赖治理",
+    "severity": "高",
+    "side": "后端",
+    "mode": "regex",
+    "kind": "regex",
+    "threshold": 0,
+    "extensions": [
+      ".txt"
+    ],
+    "rules": [
+      {
+        "pattern": "(?m)^\\s*[\\w.\\-]+\\s*==\\s*\\d",
+        "label": "requirements 声明"
+      }
+    ],
+    "description": "解析 requirements.txt 中的 name==version，与离线漏洞库比对 PyPI 生态组件。",
+    "basis": "OWASP Top 10:2021 A06；CWE-1104；NIST SP 800-218 (SSDF) PW.4",
+    "remediation": "升级到漏洞库给出的修复版本，并在 CI 中加入依赖检查门禁。"
+  },
+  {
+    "id": "GO-DEP",
+    "name": "Go 组件漏洞扫描",
+    "industry": "通用",
+    "category": "依赖治理",
+    "severity": "高",
+    "side": "后端",
+    "mode": "regex",
+    "kind": "regex",
+    "threshold": 0,
+    "extensions": [
+      ".mod"
+    ],
+    "rules": [
+      {
+        "pattern": "(?m)^\\s*require\\s|^\\s*[\\w.\\-/]+\\s+v\\d",
+        "label": "go.mod require"
+      }
+    ],
+    "description": "解析 go.mod 的 require 依赖（含间接依赖），与离线漏洞库比对 Go 模块。",
+    "basis": "OWASP Top 10:2021 A06；CWE-1104；Go 官方漏洞库口径",
+    "remediation": "升级到修复版本（go get 模块@版本）后重新构建。"
+  },
+  {
+    "id": "YY-NAME-01",
+    "name": "命名风格",
+    "industry": "通用",
+    "category": "Java 开发规范",
+    "severity": "中",
+    "side": "后端",
+    "mode": "regex",
+    "extensions": [
+      ".java"
+    ],
+    "rules": [
+      {
+        "pattern": "\\b(?:class|interface|enum)\\s+[a-z]\\w*",
+        "label": "类名未使用 UpperCamelCase"
+      },
+      {
+        "pattern": "\\b(?:class|interface|enum)\\s+\\w*(?:_|\\$)\\b",
+        "label": "类型名以下划线/美元符号结尾"
+      },
+      {
+        "pattern": "\\b(?:private|protected|public|static|final)\\s+[\\w<>\\[\\], ?]+\\s+_(?!\\w)\\w*\\s*[;=]",
+        "label": "变量以下划线开头"
+      },
+      {
+        "pattern": "\\bString\\s+\\w+\\s*\\[\\s*\\]\\s*[;=]",
+        "label": "数组声明写成 String args[] 形式"
+      },
+      {
+        "pattern": "\\bprivate\\s+(?:Boolean|boolean)\\s+is[A-Z]\\w*\\s*;",
+        "label": "POJO 布尔属性使用 is 前缀"
+      }
+    ],
+    "description": "命名不能以下划线/美元符开头或结尾；类名用 UpperCamelCase；方法/变量 lowerCamelCase；数组声明用 String[] args；POJO 布尔属性不要加 is 前缀（避免 RPC 反序列化丢字段）。",
+    "basis": "《Java 开发规范》1.1 命名风格（强制）；《阿里巴巴 Java 开发手册》命名规约",
+    "remediation": "按命名风格整改：类型名 UpperCamelCase、方法与变量 lowerCamelCase、数组声明把中括号放在类型上、布尔属性去掉 is 前缀。",
+    "kind": "regex",
+    "threshold": 0
+  },
+  {
+    "id": "YY-NAME-02",
+    "name": "命名语义",
+    "industry": "通用",
+    "category": "Java 开发规范",
+    "severity": "提示",
+    "side": "后端",
+    "mode": "regex",
+    "extensions": [
+      ".java"
+    ],
+    "rules": [
+      {
+        "pattern": "(?m)^\\s*(?:private|protected|public)?\\s*(?:static\\s+)?(?:final\\s+)?(?:int|long|double|float|String|boolean|Object|List|Map|Set)\\s+[a-zA-Z]\\s*[;=]",
+        "label": "单字母变量名"
+      },
+      {
+        "pattern": "\\b(?:int|long|double|String|Boolean|Object|List|Map|Set)\\s+[A-Z][A-Z_]{2,}\\s*[;=]",
+        "label": "局部变量使用全大写命名"
+      }
+    ],
+    "description": "避免单字母/无意义命名与全大写局部变量；用完整单词组合表达意图（规范 1.1 第 11 条）。",
+    "basis": "《Java 开发规范》1.1 第 11 条（命名自解释）；《阿里巴巴 Java 开发手册》",
+    "remediation": "重命名为能表达业务含义的完整单词组合。",
+    "kind": "regex",
+    "threshold": 0
+  },
+  {
+    "id": "YY-CONST-01",
+    "name": "常量与魔法值",
+    "industry": "通用",
+    "category": "Java 开发规范",
+    "severity": "低",
+    "side": "后端",
+    "mode": "regex",
+    "extensions": [
+      ".java"
+    ],
+    "rules": [
+      {
+        "pattern": "(?m)^\\s*public\\s+static\\s+final\\s+[\\w.<>\\[\\]]+\\s+[a-z]\\w*\\s*=",
+        "label": "常量未全大写"
+      },
+      {
+        "pattern": "(?m)^\\s*static\\s+final\\s+[\\w.<>\\[\\]]+\\s+[a-z]\\w*\\s*=",
+        "label": "常量未全大写（包内）"
+      }
+    ],
+    "description": "常量命名全部大写、单词间下划线分隔，语义完整（规范 1.2 常量定义）。",
+    "basis": "《Java 开发规范》1.2 常量定义（强制）；《阿里巴巴 Java 开发手册》常量规约",
+    "remediation": "改为全大写下划线命名，如 MAX_STOCK_COUNT。",
+    "kind": "regex",
+    "threshold": 0
+  },
+  {
+    "id": "YY-COLL-01",
+    "name": "集合处理",
+    "industry": "通用",
+    "category": "Java 开发规范",
+    "severity": "中",
+    "side": "后端",
+    "mode": "regex",
+    "extensions": [
+      ".java"
+    ],
+    "rules": [
+      {
+        "pattern": "for\\s*\\([^)]*:\\s*[^)]*\\)\\s*\\{[^}]{0,400}?\\.(?:remove|add)\\s*\\(",
+        "label": "foreach 中修改集合"
+      },
+      {
+        "pattern": "Arrays\\.asList\\([^)]*\\)\\s*\\.\\s*(?:add|remove)\\s*\\(",
+        "label": "对 Arrays.asList 结果做增删"
+      }
+    ],
+    "description": "foreach 中增删集合会抛 ConcurrentModificationException，应使用 Iterator.remove 或 removeIf；Arrays.asList 返回定长列表，不能增删（规范 1.5 集合处理）。",
+    "basis": "《Java 开发规范》1.5 集合处理（强制）；CWE-662 同步不充分",
+    "remediation": "改用 Iterator.remove / removeIf；需要可变列表时用 new ArrayList<>(Arrays.asList(...))。",
+    "kind": "regex",
+    "threshold": 0
+  },
+  {
+    "id": "YY-CONC-01",
+    "name": "并发与线程安全",
+    "industry": "通用",
+    "category": "Java 开发规范",
+    "severity": "中",
+    "side": "后端",
+    "mode": "regex",
+    "extensions": [
+      ".java"
+    ],
+    "rules": [
+      {
+        "pattern": "ThreadLocal\\s*<[^>]*>\\s+\\w+\\s*=\\s*new\\s+ThreadLocal",
+        "label": "ThreadLocal 使用点"
+      }
+    ],
+    "description": "ThreadLocal 必须在使用后 remove（线程池复用会串数据）；SimpleDateFormat 非线程安全，禁止作为成员/静态变量复用（规范 1.6 并发处理）。",
+    "basis": "《Java 开发规范》1.6 并发处理（强制）；CWE-362 竞态条件；CWE-567 跨线程共享数据未同步",
+    "remediation": "ThreadLocal 在 finally 中 remove；时间格式化改用 DateTimeFormatter 或局部变量。",
+    "kind": "regex",
+    "threshold": 0
+  },
+  {
+    "id": "YY-CTRL-01",
+    "name": "控制语句",
+    "industry": "通用",
+    "category": "Java 开发规范",
+    "severity": "低",
+    "side": "后端",
+    "mode": "regex",
+    "extensions": [
+      ".java"
+    ],
+    "rules": [
+      {
+        "pattern": "(?s)switch\\s*\\([^)]*\\)\\s*\\{(?:(?!default\\s*:).){0,4000}\\}",
+        "label": "switch 缺少 default 分支"
+      }
+    ],
+    "description": "switch 必须包含 default 分支并放在最后，即使逻辑上不会走到（规范 1.7 控制语句）。",
+    "basis": "《Java 开发规范》1.7 控制语句（强制）；CWE-478 缺少默认分支",
+    "remediation": "补充 default 分支；不需要处理时抛业务异常或写注释说明。",
+    "kind": "regex",
+    "threshold": 0
+  },
+  {
+    "id": "YY-EXC-01",
+    "name": "异常处理",
+    "industry": "通用",
+    "category": "Java 开发规范",
+    "severity": "中",
+    "side": "后端",
+    "mode": "regex",
+    "extensions": [
+      ".java"
+    ],
+    "rules": [
+      {
+        "pattern": "finally\\s*\\{[^}]{0,400}?return\\b",
+        "label": "finally 中 return"
+      },
+      {
+        "pattern": "catch\\s*\\(\\s*Throwable\\b",
+        "label": "捕获 Throwable"
+      },
+      {
+        "pattern": "catch\\s*\\([^)]*Exception[^)]*\\)\\s*\\{\\s*(?:logger|log)\\.\\w+\\([^)]*\\)\\s*;?\\s*\\}",
+        "label": "异常仅打日志未抛出"
+      }
+    ],
+    "description": "finally 中 return 会吞掉异常与返回值；不要捕获 Throwable；异常要么处理要么向上抛，仅打日志会丢失调用方感知（规范 2 异常规约）。",
+    "basis": "《Java 开发规范》2 异常规约（强制）；CWE-390；CWE-584 finally 中 return",
+    "remediation": "finally 只做资源释放；避免 catch Throwable；处理不了就包装成业务异常抛出。",
+    "kind": "regex",
+    "threshold": 0
+  },
+  {
+    "id": "YY-LOG-01",
+    "name": "日志规范",
+    "industry": "通用",
+    "category": "Java 开发规范",
+    "severity": "中",
+    "side": "后端",
+    "mode": "regex",
+    "extensions": [
+      ".java"
+    ],
+    "rules": [
+      {
+        "pattern": "import\\s+(?:org\\.apache\\.log4j|ch\\.qos\\.logback|org\\.log4j)\\b",
+        "label": "直接依赖具体日志实现"
+      },
+      {
+        "pattern": "(?:logger|log)\\.error\\s*\\(\\s*[^,)]*\\)\\s*;",
+        "label": "error 日志未带异常对象"
+      }
+    ],
+    "description": "统一使用 SLF4J 门面，禁止直接依赖 Log4j/Logback API；记录异常时要把异常对象作为最后一个参数以输出堆栈（《Java 日志规范》3.1、4）。",
+    "basis": "《Java 日志规范》3.1/4.1/4.3（强制）；CWE-532；SLF4J 门面规范",
+    "remediation": "改用 org.slf4j.Logger；异常日志写成 log.error(\"描述 {}\", 参数, e)。",
+    "kind": "regex",
+    "threshold": 0
+  },
+  {
+    "id": "YY-DB-01",
+    "name": "SQL 编写",
+    "industry": "通用",
+    "category": "Java 开发规范",
+    "severity": "中",
+    "side": "后端",
+    "mode": "regex",
+    "extensions": [
+      ".sql",
+      ".xml"
+    ],
+    "rules": [
+      {
+        "pattern": "(?i)insert\\s+into\\s+[\\w.\\\"`]+\\s+values\\s*\\(",
+        "label": "insert 未指定字段"
+      },
+      {
+        "pattern": "(?i)where\\s+1\\s*=\\s*1",
+        "label": "where 使用 1=1"
+      },
+      {
+        "pattern": "(?i)update\\s+[\\w.\\\"`]+\\s+[\\w.\\\"`]+\\s*,\\s*[\\w.\\\"`]+\\s+set",
+        "label": "单条 SQL 更新多表"
+      }
+    ],
+    "description": "insert 必须列出字段；禁止 where 1=1 这类恒真条件；禁止单条 SQL 同时更新多个表（《数据库开发规范》SQL 编写规范）。",
+    "basis": "《数据库开发规范》SQL 编写规范（强制第 5、9、10 条）；CWE-89",
+    "remediation": "insert 显式列名；去掉 1=1 改用动态条件；多表更新拆成多条语句并置于同一事务。",
+    "kind": "regex",
+    "threshold": 0
+  },
+  {
+    "id": "YY-DB-02",
+    "name": "库表设计",
+    "industry": "通用",
+    "category": "Java 开发规范",
+    "severity": "中",
+    "side": "后端",
+    "mode": "regex",
+    "extensions": [
+      ".sql"
+    ],
+    "rules": [
+      {
+        "pattern": "(?i)create\\s+(?:temporary\\s+)?table\\s+(?!tmp_|bak_)\\w*(?:temp|tmp|bak|backup)\\w*",
+        "label": "临时/备份表未按前缀命名"
+      },
+      {
+        "pattern": "(?i)create\\s+(?:trigger|procedure|function)\\b",
+        "label": "使用触发器/存储过程/函数"
+      },
+      {
+        "pattern": "(?i)\\b(?:amount|amt|money|balance|price)\\w*\\s+(?:float|double)\\b",
+        "label": "金额字段使用浮点类型"
+      }
+    ],
+    "description": "临时表以 tmp_ 前缀、备份表以 bak_ 前缀；避免触发器/存储过程/函数；金额用 DECIMAL 而非 FLOAT/DOUBLE（《数据库开发规范》1.2、1.3）。",
+    "basis": "《数据库开发规范》1.2 命名规范 / 1.3 库表字段设计（强制）；CWE-1104",
+    "remediation": "按前缀命名；用 DECIMAL(p,s) 存金额；把触发器/存储过程逻辑上移到应用层。",
+    "kind": "regex",
+    "threshold": 0
+  },
+  {
+    "id": "YY-BASE-01",
+    "name": "基础数据开发",
+    "industry": "通用",
+    "category": "Java 开发规范",
+    "severity": "提示",
+    "side": "后端",
+    "mode": "regex",
+    "extensions": [
+      ".java"
+    ],
+    "rules": [
+      {
+        "pattern": "(?i)\\b(?:select|get|query)\\w*BaseData\\w*\\s*\\(",
+        "label": "基础数据查询方法"
+      },
+      {
+        "pattern": "(?i)class\\s+\\w*(?:BaseData|BaseDoc)\\w*\\s+(?:implements|extends)",
+        "label": "基础数据实体/服务"
+      }
+    ],
+    "description": "基础数据（组织、员工、客商等）应通过平台基础数据服务接口获取，禁止直连基础数据表；自定义扩展字段遵循平台扩展方案（《基础数据开发规范》4、7）。",
+    "basis": "《基础数据开发规范》4 自定义扩展 / 7 统一翻译方案；平台一致性要求",
+    "remediation": "改为调用平台基础数据服务/统一翻译接口；扩展字段按平台扩展表方案落库。",
+    "kind": "regex",
+    "threshold": 0
+  }
+]

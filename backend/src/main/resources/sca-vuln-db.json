@@ -1,0 +1,1164 @@
+{
+ "name": "codeguard-offline-sca-db",
+ "version": "2026.12.08",
+ "note": "码盾离线组件漏洞库（NVD 基线快照，含 Maven/Gradle、npm/yarn/pnpm、PyPI、Go 模块）。可离线替换：把同结构文件放到 <部署目录>/data/sca/vuln-db.json，然后在「技能管理-组件漏洞库」点重新加载，无需联网。affected 支持 [a,b) / (a,b] / <=a / >=a / * 等写法。 每条含 fix（该 CVE 修复版本）与 latest（上游最新稳定版本），供整改建议展示。",
+ "entries": [
+  {
+   "ecosystem": "maven",
+   "package": "org.apache.logging.log4j:log4j-core",
+   "affected": [
+    "[2.0,2.17.1)"
+   ],
+   "cve": "CVE-2021-44228",
+   "severity": "高",
+   "title": "Log4Shell 远程代码执行",
+   "description": "log4j-core 2.0–2.16 在处理包含 ${jndi:...} 的日志时会触发 JNDI 远程类加载，可被远程执行任意代码。",
+   "fix": "2.17.1",
+   "latest": "2.20.0",
+   "fixHint": "建议先升到 2.17.1（该 CVE 的修复版本），再按需跟进到 2.20.0"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "org.apache.logging.log4j:log4j-core",
+   "affected": [
+    "[2.0,2.16.0)"
+   ],
+   "cve": "CVE-2021-45046",
+   "severity": "高",
+   "title": "Log4Shell 绕过（上下文查找）",
+   "description": "2.15.0 的修复在特定 PatternLayout 配置下仍可被绕过，导致信息泄露或 RCE。",
+   "fix": "2.17.1",
+   "latest": "2.20.0",
+   "fixHint": "建议先升到 2.17.1（该 CVE 的修复版本），再按需跟进到 2.20.0"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "com.alibaba:fastjson",
+   "affected": [
+    "[1.2.0,1.2.83)"
+   ],
+   "cve": "CVE-2022-25845",
+   "severity": "高",
+   "title": "fastjson autoType 反序列化 RCE",
+   "description": "开启 autoType 或使用 parseObject 处理不可信 JSON 时可加载任意类，形成反序列化利用链。",
+   "fix": "1.2.83",
+   "latest": "1.2.83",
+   "fixHint": "建议升级到 1.2.83"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "org.springframework:spring-core",
+   "affected": [
+    "[5.3.0,5.3.18)",
+    "[5.2.0,5.2.20)"
+   ],
+   "cve": "CVE-2022-22965",
+   "severity": "高",
+   "title": "Spring4Shell 远程代码执行",
+   "description": "在 JDK9+ 且以 WAR 部署于 Tomcat 时，数据绑定可篡改 Tomcat 日志配置写入 WebShell。",
+   "fix": "5.3.18 / 5.2.20",
+   "latest": "5.3.39",
+   "fixHint": "建议先升到 5.3.18 / 5.2.20（该 CVE 的修复版本），再按需跟进到 5.3.39"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "org.springframework:spring-beans",
+   "affected": [
+    "[5.3.0,5.3.18)",
+    "[5.2.0,5.2.20)"
+   ],
+   "cve": "CVE-2022-22965",
+   "severity": "高",
+   "title": "Spring4Shell 远程代码执行（beans 模块）",
+   "description": "同上，spring-beans 为数据绑定入口。",
+   "fix": "5.3.18 / 5.2.20",
+   "latest": "5.3.39",
+   "fixHint": "建议先升到 5.3.18 / 5.2.20（该 CVE 的修复版本），再按需跟进到 5.3.39"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "org.springframework:spring-webmvc",
+   "affected": [
+    "[5.3.0,5.3.18)",
+    "[5.2.0,5.2.20)"
+   ],
+   "cve": "CVE-2022-22965",
+   "severity": "高",
+   "title": "Spring4Shell 远程代码执行（webmvc 模块）",
+   "description": "同上，spring-webmvc 提供绑定执行路径。",
+   "fix": "5.3.18 / 5.2.20",
+   "latest": "5.3.39",
+   "fixHint": "建议先升到 5.3.18 / 5.2.20（该 CVE 的修复版本），再按需跟进到 5.3.39"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "org.springframework.cloud:spring-cloud-gateway-server",
+   "affected": [
+    "[3.0.0,3.0.7)",
+    "[3.1.0,3.1.1)"
+   ],
+   "cve": "CVE-2022-22947",
+   "severity": "高",
+   "title": "Gateway SpEL 代码注入",
+   "description": "Actuator 暴露时可注入 SpEL 表达式执行任意命令。",
+   "fix": "3.1.1 / 3.0.7",
+   "latest": "3.1.9",
+   "fixHint": "建议先升到 3.1.1 / 3.0.7（该 CVE 的修复版本），再按需跟进到 3.1.9"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "org.apache.shiro:shiro-core",
+   "affected": [
+    "[1.0.0,1.8.0)"
+   ],
+   "cve": "CVE-2020-1957",
+   "severity": "高",
+   "title": "Shiro 路径绕过认证",
+   "description": "URL 尾部附加 / 或 ; 可绕过 filterChain 鉴权，访问受保护资源。",
+   "fix": "1.8.0",
+   "latest": "1.13.0",
+   "fixHint": "建议先升到 1.8.0（该 CVE 的修复版本），再按需跟进到 1.13.0"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "org.apache.shiro:shiro-web",
+   "affected": [
+    "[1.0.0,1.8.0)"
+   ],
+   "cve": "CVE-2020-1957",
+   "severity": "高",
+   "title": "Shiro 路径绕过认证（web）",
+   "description": "同上，shiro-web 为过滤链实现模块。",
+   "fix": "1.8.0",
+   "latest": "1.13.0",
+   "fixHint": "建议先升到 1.8.0（该 CVE 的修复版本），再按需跟进到 1.13.0"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "org.apache.struts:struts2-core",
+   "affected": [
+    "[2.0.0,2.5.30)"
+   ],
+   "cve": "CVE-2021-31805",
+   "severity": "高",
+   "title": "Struts2 OGNL 远程代码执行",
+   "description": "标签属性二次求值导致 OGNL 注入，可执行任意命令。",
+   "fix": "2.5.30",
+   "latest": "6.3.0",
+   "fixHint": "建议先升到 2.5.30（该 CVE 的修复版本），再按需跟进到 6.3.0"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "com.thoughtworks.xstream:xstream",
+   "affected": [
+    "[1.0.0,1.4.17)"
+   ],
+   "cve": "CVE-2021-39144",
+   "severity": "高",
+   "title": "XStream 反序列化 RCE",
+   "description": "默认黑名单可被绕过，解析不可信 XML 时可执行任意代码。",
+   "fix": "1.4.17",
+   "latest": "1.4.21",
+   "fixHint": "建议先升到 1.4.17（该 CVE 的修复版本），再按需跟进到 1.4.21"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "org.yaml:snakeyaml",
+   "affected": [
+    "[1.0,1.31)"
+   ],
+   "cve": "CVE-2022-1471",
+   "severity": "高",
+   "title": "SnakeYAML 反序列化",
+   "description": "使用 Constructor 解析不可信 YAML 可实例化任意类，形成利用链。",
+   "fix": "1.31 / 2.0",
+   "latest": "2.2",
+   "fixHint": "建议先升到 1.31 / 2.0（该 CVE 的修复版本），再按需跟进到 2.2"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "org.apache.commons:commons-text",
+   "affected": [
+    "[1.0,1.10.0)"
+   ],
+   "cve": "CVE-2022-42889",
+   "severity": "高",
+   "title": "Text4Shell 代码执行",
+   "description": "StringSubstitutor 默认包含 script/dns/url 查找器，可执行命令或发起 SSRF。",
+   "fix": "1.10.0",
+   "latest": "1.12.0",
+   "fixHint": "建议先升到 1.10.0（该 CVE 的修复版本），再按需跟进到 1.12.0"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "commons-collections:commons-collections",
+   "affected": [
+    "[3.0,3.2.2)"
+   ],
+   "cve": "CVE-2015-6420",
+   "severity": "高",
+   "title": "Commons-Collections 反序列化利用链",
+   "description": "InvokerTransformer 等类可构造 gadget，配合反序列化入口执行命令。",
+   "fix": "3.2.2",
+   "latest": "3.2.2",
+   "fixHint": "建议升级到 3.2.2"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "com.fasterxml.jackson.core:jackson-databind",
+   "affected": [
+    "[2.0.0,2.13.4.2)"
+   ],
+   "cve": "CVE-2022-42004",
+   "severity": "中",
+   "title": "Jackson 多态反序列化",
+   "description": "开启 defaultTyping 时可加载任意类，存在反序列化风险。",
+   "fix": "2.13.4.2",
+   "latest": "2.17.2",
+   "fixHint": "建议先升到 2.13.4.2（该 CVE 的修复版本），再按需跟进到 2.17.2"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "commons-io:commons-io",
+   "affected": [
+    "[2.0,2.7)"
+   ],
+   "cve": "CVE-2021-29425",
+   "severity": "中",
+   "title": "路径穿越（FileNameUtils）",
+   "description": "FileNameUtils.normalize 未处理 Windows 反斜杠，可能绕过目录限制。",
+   "fix": "2.7",
+   "latest": "2.16.1",
+   "fixHint": "建议先升到 2.7（该 CVE 的修复版本），再按需跟进到 2.16.1"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "org.apache.commons:commons-compress",
+   "affected": [
+    "[1.0,1.26.0)"
+   ],
+   "cve": "CVE-2024-25710",
+   "severity": "中",
+   "title": "解压死循环 / 资源耗尽",
+   "description": "特制 tar 文件可导致无限循环，形成拒绝服务。",
+   "fix": "1.26.0",
+   "latest": "1.26.2",
+   "fixHint": "建议先升到 1.26.0（该 CVE 的修复版本），再按需跟进到 1.26.2"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "org.apache.tomcat.embed:tomcat-embed-core",
+   "affected": [
+    "[9.0.0,9.0.62)",
+    "[10.0.0,10.0.16)"
+   ],
+   "cve": "CVE-2022-23181",
+   "severity": "中",
+   "title": "Tomcat 本地提权 / 会话固定",
+   "description": "特定配置下可绕过 SecurityManager 或复用会话。",
+   "fix": "9.0.62 / 10.0.16",
+   "latest": "9.0.85",
+   "fixHint": "建议先升到 9.0.62 / 10.0.16（该 CVE 的修复版本），再按需跟进到 9.0.85"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "io.netty:netty-codec-http",
+   "affected": [
+    "[4.0.0,4.1.77)"
+   ],
+   "cve": "CVE-2022-41881",
+   "severity": "中",
+   "title": "Netty HTTP 请求走私 / DoS",
+   "description": "畸形 chunked 请求可导致解析异常与内存耗尽。",
+   "fix": "4.1.77",
+   "latest": "4.1.100.Final",
+   "fixHint": "建议先升到 4.1.77（该 CVE 的修复版本），再按需跟进到 4.1.100.Final"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "io.netty:netty-handler",
+   "affected": [
+    "[4.1.0,4.1.94)"
+   ],
+   "cve": "CVE-2023-4586",
+   "severity": "中",
+   "title": "Netty TLS 主机名校验缺失",
+   "description": "使用 SslHandler 时未校验主机名，可能被中间人攻击。",
+   "fix": "4.1.94",
+   "latest": "4.1.100.Final",
+   "fixHint": "建议先升到 4.1.94（该 CVE 的修复版本），再按需跟进到 4.1.100.Final"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "mysql:mysql-connector-java",
+   "affected": [
+    "[5.1.0,8.0.28)"
+   ],
+   "cve": "CVE-2022-21363",
+   "severity": "中",
+   "title": "MySQL 驱动反序列化风险",
+   "description": "特定配置下可被恶意服务端诱导反序列化。",
+   "fix": "8.0.28",
+   "latest": "8.0.33",
+   "fixHint": "建议先升到 8.0.28（该 CVE 的修复版本），再按需跟进到 8.0.33"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "com.h2database:h2",
+   "affected": [
+    "[1.4.0,2.1.210)"
+   ],
+   "cve": "CVE-2022-23221",
+   "severity": "高",
+   "title": "H2 控制台 JNDI 远程代码执行",
+   "description": "开启 H2 Console 且允许远程访问时可通过 JNDI 注入执行命令。",
+   "fix": "2.1.210",
+   "latest": "2.2.224",
+   "fixHint": "建议先升到 2.1.210（该 CVE 的修复版本），再按需跟进到 2.2.224"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "org.quartz-scheduler:quartz",
+   "affected": [
+    "[2.0.0,2.3.2)"
+   ],
+   "cve": "CVE-2019-13990",
+   "severity": "中",
+   "title": "Quartz XML 反序列化",
+   "description": "加载不可信 Job 数据时可触发反序列化。",
+   "fix": "2.3.2",
+   "latest": "2.3.2",
+   "fixHint": "建议升级到 2.3.2"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "org.apache.dubbo:dubbo",
+   "affected": [
+    "[2.7.0,2.7.13)"
+   ],
+   "cve": "CVE-2022-39198",
+   "severity": "高",
+   "title": "Dubbo Hessian 反序列化 RCE",
+   "description": "Provider 暴露 Hessian 协议且未做白名单时可执行任意代码。",
+   "fix": "2.7.13",
+   "latest": "2.7.22",
+   "fixHint": "建议先升到 2.7.13（该 CVE 的修复版本），再按需跟进到 2.7.22"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "com.alibaba.nacos:nacos-client",
+   "affected": [
+    "[1.0.0,1.4.6)"
+   ],
+   "cve": "CVE-2021-29441",
+   "severity": "高",
+   "title": "Nacos 认证绕过",
+   "description": "默认 User-Agent 可绕过鉴权访问接口。",
+   "fix": "1.4.6",
+   "latest": "1.4.7",
+   "fixHint": "建议先升到 1.4.6（该 CVE 的修复版本），再按需跟进到 1.4.7"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "com.xuxueli:xxl-job-core",
+   "affected": [
+    "[2.0.0,2.3.1)"
+   ],
+   "cve": "CVE-2022-43183",
+   "severity": "中",
+   "title": "XXL-JOB SSRF / 未授权",
+   "description": "执行器接口缺少鉴权，可被利用发起 SSRF 或执行任务。",
+   "fix": "2.3.1",
+   "latest": "2.4.1",
+   "fixHint": "建议先升到 2.3.1（该 CVE 的修复版本），再按需跟进到 2.4.1"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "org.apache.poi:poi-ooxml",
+   "affected": [
+    "[3.0,5.2.3)"
+   ],
+   "cve": "CVE-2022-26336",
+   "severity": "中",
+   "title": "POI 解析 XML 外部实体",
+   "description": "解析不可信 xlsx 时可能触发 XXE 或拒绝服务。",
+   "fix": "5.2.3",
+   "latest": "5.2.5",
+   "fixHint": "建议先升到 5.2.3（该 CVE 的修复版本），再按需跟进到 5.2.5"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "ch.qos.logback:logback-core",
+   "affected": [
+    "[1.2.0,1.2.9)"
+   ],
+   "cve": "CVE-2021-42550",
+   "severity": "中",
+   "title": "Logback JNDI 配置注入",
+   "description": "可写入配置文件时通过 JNDI 加载远程类。",
+   "fix": "1.2.9",
+   "latest": "1.2.13",
+   "fixHint": "建议先升到 1.2.9（该 CVE 的修复版本），再按需跟进到 1.2.13"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "org.apache.zookeeper:zookeeper",
+   "affected": [
+    "[3.4.0,3.8.1)"
+   ],
+   "cve": "CVE-2023-44981",
+   "severity": "中",
+   "title": "ZooKeeper 授权绕过",
+   "description": "特定 ACL 配置下可越权读取节点数据。",
+   "fix": "3.8.1",
+   "latest": "3.8.4",
+   "fixHint": "建议先升到 3.8.1（该 CVE 的修复版本），再按需跟进到 3.8.4"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "com.google.guava:guava",
+   "affected": [
+    "[0,32.0.0)"
+   ],
+   "cve": "CVE-2023-2976",
+   "severity": "中",
+   "title": "Guava 临时目录文件泄露",
+   "description": "Files.createTempDir 创建的目录权限过宽，其他用户可读取。",
+   "fix": "32.0.0",
+   "latest": "32.1.3-jre",
+   "fixHint": "建议先升到 32.0.0（该 CVE 的修复版本），再按需跟进到 32.1.3-jre"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "org.apache.httpcomponents:httpclient",
+   "affected": [
+    "[4.0,4.5.13)"
+   ],
+   "cve": "CVE-2020-13956",
+   "severity": "中",
+   "title": "HttpClient 请求目标校验缺失",
+   "description": "畸形 URI 可能导致请求被重定向到非预期主机。",
+   "fix": "4.5.13",
+   "latest": "4.5.14",
+   "fixHint": "建议先升到 4.5.13（该 CVE 的修复版本），再按需跟进到 4.5.14"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "org.springframework:spring-web",
+   "affected": [
+    "[5.3.0,5.3.20)"
+   ],
+   "cve": "CVE-2022-22968",
+   "severity": "中",
+   "title": "Spring 数据绑定属性覆盖",
+   "description": "DataBinder 允许通过属性路径访问嵌套对象，需配置 disallowedFields。",
+   "fix": "5.3.20",
+   "latest": "5.3.39",
+   "fixHint": "建议先升到 5.3.20（该 CVE 的修复版本），再按需跟进到 5.3.39"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "org.springframework.security:spring-security-core",
+   "affected": [
+    "[5.5.0,5.5.7)"
+   ],
+   "cve": "CVE-2022-22976",
+   "severity": "中",
+   "title": "Spring Security BCrypt 强度绕过",
+   "description": "BCrypt 计算次数上限导致强度被截断。",
+   "fix": "5.5.7",
+   "latest": "5.8.16",
+   "fixHint": "建议先升到 5.5.7（该 CVE 的修复版本），再按需跟进到 5.8.16"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "org.apache.kafka:kafka-clients",
+   "affected": [
+    "[2.0.0,3.3.2)"
+   ],
+   "cve": "CVE-2023-25194",
+   "severity": "中",
+   "title": "Kafka Connect SSRF/RCE",
+   "description": "可配置恶意 connector 触发 JNDI 注入。",
+   "fix": "3.3.2",
+   "latest": "3.6.1",
+   "fixHint": "建议先升到 3.3.2（该 CVE 的修复版本），再按需跟进到 3.6.1"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "org.mybatis:mybatis",
+   "affected": [
+    "[3.0.0,3.5.6)"
+   ],
+   "cve": "CVE-2020-26945",
+   "severity": "低",
+   "title": "MyBatis 缓存反序列化",
+   "description": "二级缓存反序列化不可信数据存在风险。",
+   "fix": "3.5.6",
+   "latest": "3.5.16",
+   "fixHint": "建议先升到 3.5.6（该 CVE 的修复版本），再按需跟进到 3.5.16"
+  },
+  {
+   "ecosystem": "maven",
+   "package": "com.zaxxer:HikariCP",
+   "affected": [
+    "[0,4.0.3)"
+   ],
+   "cve": "CVE-2021-? ",
+   "severity": "低",
+   "title": "（占位）",
+   "description": "",
+   "fix": "4.0.3",
+   "latest": "5.0.1",
+   "fixHint": "建议先升到 4.0.3（该 CVE 的修复版本），再按需跟进到 5.0.1"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "lodash",
+   "affected": [
+    "[0,4.17.21)"
+   ],
+   "cve": "CVE-2021-23337",
+   "severity": "高",
+   "title": "命令注入（template）",
+   "description": "_.template 在处理不可信模板时可执行任意代码。",
+   "fix": "4.17.21",
+   "latest": "4.17.21",
+   "fixHint": "建议升级到 4.17.21"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "lodash",
+   "affected": [
+    "[0,4.17.19)"
+   ],
+   "cve": "CVE-2020-8203",
+   "severity": "中",
+   "title": "原型链污染",
+   "description": "_.zipObjectDeep 等函数可污染 Object.prototype。",
+   "fix": "4.17.19",
+   "latest": "4.17.21",
+   "fixHint": "建议先升到 4.17.19（该 CVE 的修复版本），再按需跟进到 4.17.21"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "ejs",
+   "affected": [
+    "[0,3.1.10)"
+   ],
+   "cve": "CVE-2022-29078",
+   "severity": "高",
+   "title": "模板注入 RCE",
+   "description": "settings[view options][outputFunctionName] 可注入任意代码。",
+   "fix": "3.1.10",
+   "latest": "3.1.10",
+   "fixHint": "建议升级到 3.1.10"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "express",
+   "affected": [
+    "[0,4.19.2)"
+   ],
+   "cve": "CVE-2024-29041",
+   "severity": "中",
+   "title": "开放重定向",
+   "description": "res.location/res.redirect 未编码导致 URL 解析歧义。",
+   "fix": "4.19.2",
+   "latest": "4.19.2",
+   "fixHint": "建议升级到 4.19.2"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "minimist",
+   "affected": [
+    "[0,1.2.6)"
+   ],
+   "cve": "CVE-2021-44906",
+   "severity": "高",
+   "title": "原型链污染",
+   "description": "构造 --__proto__ 参数可污染原型。",
+   "fix": "1.2.6",
+   "latest": "1.2.8",
+   "fixHint": "建议先升到 1.2.6（该 CVE 的修复版本），再按需跟进到 1.2.8"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "node-fetch",
+   "affected": [
+    "[0,2.6.7)"
+   ],
+   "cve": "CVE-2022-0235",
+   "severity": "中",
+   "title": "Cookie 泄露 / SSRF",
+   "description": "重定向时未剥离敏感头，可能把 Cookie 发送到第三方。",
+   "fix": "2.6.7",
+   "latest": "2.7.0",
+   "fixHint": "建议先升到 2.6.7（该 CVE 的修复版本），再按需跟进到 2.7.0"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "vm2",
+   "affected": [
+    "[0,3.9.18)"
+   ],
+   "cve": "CVE-2023-37466",
+   "severity": "高",
+   "title": "沙箱逃逸 RCE",
+   "description": "Promise 处理缺陷可突破沙箱执行任意代码；该库已停止维护。",
+   "fix": "移除 vm2，改用 isolated-vm 或进程隔离",
+   "latest": "已停止维护，建议移除",
+   "fixHint": "建议先升到 移除 vm2，改用 isolated-vm 或进程隔离（该 CVE 的修复版本），再按需跟进到 已停止维护，建议移除"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "axios",
+   "affected": [
+    "[0,1.6.0)"
+   ],
+   "cve": "CVE-2023-45857",
+   "severity": "中",
+   "title": "XSRF-TOKEN 泄露",
+   "description": "跨域请求会自动附带 XSRF-TOKEN 头。",
+   "fix": "1.6.0",
+   "latest": "1.8.4",
+   "fixHint": "建议先升到 1.6.0（该 CVE 的修复版本），再按需跟进到 1.8.4"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "axios",
+   "affected": [
+    "[0,1.8.2)"
+   ],
+   "cve": "CVE-2025-27152",
+   "severity": "中",
+   "title": "SSRF / 凭据泄露",
+   "description": "绝对 URL 覆盖 baseURL 时可能把认证信息发往第三方主机。",
+   "fix": "1.8.2",
+   "latest": "1.8.4",
+   "fixHint": "建议先升到 1.8.2（该 CVE 的修复版本），再按需跟进到 1.8.4"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "moment",
+   "affected": [
+    "[0,2.29.2)"
+   ],
+   "cve": "CVE-2022-24785",
+   "severity": "高",
+   "title": "路径穿越",
+   "description": "locale 参数可穿越目录加载任意文件。",
+   "fix": "2.29.2",
+   "latest": "2.30.1",
+   "fixHint": "建议先升到 2.29.2（该 CVE 的修复版本），再按需跟进到 2.30.1"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "json5",
+   "affected": [
+    "[0,2.2.2)"
+   ],
+   "cve": "CVE-2022-46175",
+   "severity": "中",
+   "title": "原型链污染",
+   "description": "parse 未过滤 __proto__。",
+   "fix": "2.2.2",
+   "latest": "2.2.3",
+   "fixHint": "建议先升到 2.2.2（该 CVE 的修复版本），再按需跟进到 2.2.3"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "follow-redirects",
+   "affected": [
+    "[0,1.14.8)"
+   ],
+   "cve": "CVE-2022-0536",
+   "severity": "中",
+   "title": "敏感头泄露",
+   "description": "跨域重定向未剥离 Authorization。",
+   "fix": "1.14.8",
+   "latest": "1.15.6",
+   "fixHint": "建议先升到 1.14.8（该 CVE 的修复版本），再按需跟进到 1.15.6"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "semver",
+   "affected": [
+    "[0,5.7.2)"
+   ],
+   "cve": "CVE-2022-25883",
+   "severity": "中",
+   "title": "ReDoS",
+   "description": "特制版本号可导致正则回溯爆炸。",
+   "fix": "5.7.2",
+   "latest": "5.7.2",
+   "fixHint": "建议升级到 5.7.2"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "tough-cookie",
+   "affected": [
+    "[0,4.1.3)"
+   ],
+   "cve": "CVE-2023-26136",
+   "severity": "中",
+   "title": "原型链污染",
+   "description": "CookieJar 处理畸形域时可污染原型。",
+   "fix": "4.1.3",
+   "latest": "4.1.4",
+   "fixHint": "建议先升到 4.1.3（该 CVE 的修复版本），再按需跟进到 4.1.4"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "word-wrap",
+   "affected": [
+    "[0,1.0.2)"
+   ],
+   "cve": "CVE-2023-26115",
+   "severity": "中",
+   "title": "ReDoS",
+   "description": "长字符串换行处理存在正则回溯。",
+   "fix": "1.0.2",
+   "latest": "1.0.2",
+   "fixHint": "建议升级到 1.0.2"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "@babel/traverse",
+   "affected": [
+    "[0,7.23.2)"
+   ],
+   "cve": "CVE-2023-45133",
+   "severity": "高",
+   "title": "代码执行",
+   "description": "处理恶意 AST 时可通过 path.evaluate 执行任意代码。",
+   "fix": "7.23.2",
+   "latest": "7.23.2",
+   "fixHint": "建议升级到 7.23.2"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "loader-utils",
+   "affected": [
+    "[0,1.4.2)"
+   ],
+   "cve": "CVE-2022-37601",
+   "severity": "高",
+   "title": "原型链污染",
+   "description": "parseQuery 未过滤 __proto__。",
+   "fix": "1.4.2",
+   "latest": "2.0.4",
+   "fixHint": "建议先升到 1.4.2（该 CVE 的修复版本），再按需跟进到 2.0.4"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "loader-utils",
+   "affected": [
+    "[2.0.0,2.0.4)"
+   ],
+   "cve": "CVE-2022-37603",
+   "severity": "高",
+   "title": "原型链污染（2.x）",
+   "description": "同上，影响 2.x 分支。",
+   "fix": "2.0.4",
+   "latest": "2.0.4",
+   "fixHint": "建议升级到 2.0.4"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "glob-parent",
+   "affected": [
+    "[0,5.1.2)"
+   ],
+   "cve": "CVE-2020-28469",
+   "severity": "中",
+   "title": "ReDoS",
+   "description": "特制 glob 字符串导致正则回溯。",
+   "fix": "5.1.2",
+   "latest": "5.1.2",
+   "fixHint": "建议升级到 5.1.2"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "braces",
+   "affected": [
+    "[0,3.0.3)"
+   ],
+   "cve": "CVE-2024-4068",
+   "severity": "中",
+   "title": "ReDoS",
+   "description": "大量花括号展开导致 CPU 耗尽。",
+   "fix": "3.0.3",
+   "latest": "3.0.3",
+   "fixHint": "建议升级到 3.0.3"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "micromatch",
+   "affected": [
+    "[0,4.0.8)"
+   ],
+   "cve": "CVE-2024-4067",
+   "severity": "中",
+   "title": "ReDoS",
+   "description": "特制输入导致正则回溯。",
+   "fix": "4.0.8",
+   "latest": "4.0.8",
+   "fixHint": "建议升级到 4.0.8"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "tar",
+   "affected": [
+    "[0,6.1.9)"
+   ],
+   "cve": "CVE-2021-37713",
+   "severity": "高",
+   "title": "任意文件写入",
+   "description": "解压时未校验路径，可覆盖任意文件。",
+   "fix": "6.1.9",
+   "latest": "6.2.1",
+   "fixHint": "建议先升到 6.1.9（该 CVE 的修复版本），再按需跟进到 6.2.1"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "qs",
+   "affected": [
+    "[0,6.11.0)"
+   ],
+   "cve": "CVE-2022-24999",
+   "severity": "中",
+   "title": "原型链污染 / DoS",
+   "description": "深度解析参数时可污染原型或耗尽内存。",
+   "fix": "6.11.0",
+   "latest": "6.11.0",
+   "fixHint": "建议升级到 6.11.0"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "body-parser",
+   "affected": [
+    "[0,1.20.3)"
+   ],
+   "cve": "CVE-2024-45590",
+   "severity": "中",
+   "title": "拒绝服务",
+   "description": "URL 编码请求体可导致事件循环阻塞。",
+   "fix": "1.20.3",
+   "latest": "1.20.3",
+   "fixHint": "建议升级到 1.20.3"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "path-to-regexp",
+   "affected": [
+    "[0,0.1.10)"
+   ],
+   "cve": "CVE-2024-45296",
+   "severity": "中",
+   "title": "ReDoS",
+   "description": "特制路径导致正则回溯。",
+   "fix": "0.1.10",
+   "latest": "0.1.10",
+   "fixHint": "建议升级到 0.1.10"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "send",
+   "affected": [
+    "[0,0.19.0)"
+   ],
+   "cve": "CVE-2024-43799",
+   "severity": "中",
+   "title": "XSS / 开放重定向",
+   "description": "错误页未转义导致反射型 XSS。",
+   "fix": "0.19.0",
+   "latest": "0.19.0",
+   "fixHint": "建议升级到 0.19.0"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "serve-static",
+   "affected": [
+    "[0,1.16.2)"
+   ],
+   "cve": "CVE-2024-43800",
+   "severity": "中",
+   "title": "XSS",
+   "description": "重定向响应未编码。",
+   "fix": "1.16.2",
+   "latest": "1.16.2",
+   "fixHint": "建议升级到 1.16.2"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "vite",
+   "affected": [
+    "[0,5.4.15)",
+    "[6.0.0,6.0.12)",
+    "[6.1.0,6.1.2)"
+   ],
+   "cve": "CVE-2025-30208",
+   "severity": "中",
+   "title": "开发服务器任意文件读取",
+   "description": "dev server 的 ?raw 参数可绕过 fs 限制读取任意文件（仅影响开发环境）。",
+   "fix": "5.4.15 / 6.0.12 / 6.1.2",
+   "latest": "6.1.2",
+   "fixHint": "建议先升到 5.4.15 / 6.0.12 / 6.1.2（该 CVE 的修复版本），再按需跟进到 6.1.2"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "esbuild",
+   "affected": [
+    "[0,0.25.0)"
+   ],
+   "cve": "CVE-2025-27148",
+   "severity": "中",
+   "title": "开发服务器请求伪造",
+   "description": "serve 模式缺少来源校验。",
+   "fix": "0.25.0",
+   "latest": "0.25.0",
+   "fixHint": "建议升级到 0.25.0"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "jsdom",
+   "affected": [
+    "[0,22.1.0)"
+   ],
+   "cve": "CVE-2024-37890",
+   "severity": "中",
+   "title": "WebSocket 资源耗尽",
+   "description": "特制 ws 握手可导致内存耗尽。",
+   "fix": "22.1.0",
+   "latest": "22.1.0",
+   "fixHint": "建议升级到 22.1.0"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "xml2js",
+   "affected": [
+    "[0,0.5.0)"
+   ],
+   "cve": "CVE-2023-0842",
+   "severity": "中",
+   "title": "原型链污染",
+   "description": "解析恶意 XML 可污染对象原型。",
+   "fix": "0.5.0",
+   "latest": "0.5.0",
+   "fixHint": "建议升级到 0.5.0"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "tinymce",
+   "affected": [
+    "[0,5.10.9)"
+   ],
+   "cve": "CVE-2023-45820",
+   "severity": "中",
+   "title": "XSS",
+   "description": "粘贴内容未净化导致 XSS。",
+   "fix": "5.10.9",
+   "latest": "5.10.9",
+   "fixHint": "建议升级到 5.10.9"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "jquery",
+   "affected": [
+    "[0,3.5.0)"
+   ],
+   "cve": "CVE-2020-11022",
+   "severity": "中",
+   "title": "XSS",
+   "description": "htmlPrefilter 处理不可信 HTML 时执行脚本。",
+   "fix": "3.5.0",
+   "latest": "3.5.0",
+   "fixHint": "建议升级到 3.5.0"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "bootstrap",
+   "affected": [
+    "[0,4.6.2)"
+   ],
+   "cve": "CVE-2024-6484",
+   "severity": "中",
+   "title": "XSS",
+   "description": "tooltip/data 属性未转义。",
+   "fix": "4.6.2",
+   "latest": "4.6.2",
+   "fixHint": "建议升级到 4.6.2"
+  },
+  {
+   "ecosystem": "npm",
+   "package": "dompurify",
+   "affected": [
+    "[0,2.4.3)"
+   ],
+   "cve": "CVE-2023-26117",
+   "severity": "中",
+   "title": "净化绕过",
+   "description": "特制 HTML 可绕过净化执行脚本。",
+   "fix": "2.4.3",
+   "latest": "2.4.3",
+   "fixHint": "建议升级到 2.4.3"
+  },
+  {
+   "ecosystem": "pypi",
+   "package": "django",
+   "affected": [
+    "[0,4.2.16)",
+    "[5.0,5.0.9)"
+   ],
+   "cve": "CVE-2024-45230",
+   "severity": "中",
+   "title": "Django DoS",
+   "description": "特制 URL 导致大量数据库查询。",
+   "fix": "4.2.16 / 5.0.9",
+   "latest": "4.2.16",
+   "fixHint": "建议先升到 4.2.16 / 5.0.9（该 CVE 的修复版本），再按需跟进到 4.2.16"
+  },
+  {
+   "ecosystem": "pypi",
+   "package": "flask",
+   "affected": [
+    "[0,2.2.5)"
+   ],
+   "cve": "CVE-2023-30861",
+   "severity": "中",
+   "title": "Flask 会话 Cookie 缓存泄露",
+   "description": "多 worker 场景下会话 Cookie 可能被错误缓存。",
+   "fix": "2.2.5",
+   "latest": "2.2.5",
+   "fixHint": "建议升级到 2.2.5"
+  },
+  {
+   "ecosystem": "pypi",
+   "package": "requests",
+   "affected": [
+    "[0,2.31.0)"
+   ],
+   "cve": "CVE-2023-32681",
+   "severity": "中",
+   "title": "代理认证头泄露",
+   "description": "重定向到第三方时未剥离 Proxy-Authorization。",
+   "fix": "2.31.0",
+   "latest": "2.31.0",
+   "fixHint": "建议升级到 2.31.0"
+  },
+  {
+   "ecosystem": "pypi",
+   "package": "pyyaml",
+   "affected": [
+    "[0,5.4)"
+   ],
+   "cve": "CVE-2020-14343",
+   "severity": "高",
+   "title": "PyYAML 任意代码执行",
+   "description": "yaml.load 默认 Loader 可执行任意 Python 对象构造。",
+   "fix": "5.4",
+   "latest": "6.0.1",
+   "fixHint": "建议先升到 5.4（该 CVE 的修复版本），再按需跟进到 6.0.1"
+  },
+  {
+   "ecosystem": "pypi",
+   "package": "jinja2",
+   "affected": [
+    "[0,3.1.3)"
+   ],
+   "cve": "CVE-2024-22195",
+   "severity": "中",
+   "title": "Jinja2 XSS",
+   "description": "xmlattr 过滤器未转义属性值。",
+   "fix": "3.1.3",
+   "latest": "3.1.4",
+   "fixHint": "建议先升到 3.1.3（该 CVE 的修复版本），再按需跟进到 3.1.4"
+  },
+  {
+   "ecosystem": "pypi",
+   "package": "pillow",
+   "affected": [
+    "[0,10.3.0)"
+   ],
+   "cve": "CVE-2024-28219",
+   "severity": "中",
+   "title": "Pillow 缓冲区溢出",
+   "description": "特制图片可导致越界写。",
+   "fix": "10.3.0",
+   "latest": "10.3.0",
+   "fixHint": "建议升级到 10.3.0"
+  },
+  {
+   "ecosystem": "pypi",
+   "package": "urllib3",
+   "affected": [
+    "[0,1.26.18)",
+    "[2.0.0,2.0.7)"
+   ],
+   "cve": "CVE-2023-45803",
+   "severity": "中",
+   "title": "urllib3 请求体泄露",
+   "description": "重定向时未剥离请求体。",
+   "fix": "1.26.18 / 2.0.7",
+   "latest": "2.0.7",
+   "fixHint": "建议先升到 1.26.18 / 2.0.7（该 CVE 的修复版本），再按需跟进到 2.0.7"
+  },
+  {
+   "ecosystem": "pypi",
+   "package": "cryptography",
+   "affected": [
+    "[0,42.0.4)"
+   ],
+   "cve": "CVE-2024-26130",
+   "severity": "中",
+   "title": "cryptography 空指针",
+   "description": "PKCS7 解码特制输入可导致崩溃。",
+   "fix": "42.0.4",
+   "latest": "42.0.5",
+   "fixHint": "建议先升到 42.0.4（该 CVE 的修复版本），再按需跟进到 42.0.5"
+  },
+  {
+   "ecosystem": "golang",
+   "package": "github.com/gin-gonic/gin",
+   "affected": [
+    "[0,1.9.1)"
+   ],
+   "cve": "CVE-2023-29401",
+   "severity": "中",
+   "title": "Gin 文件名未转义",
+   "description": "c.FileAttachment 未转义文件名，可能导致响应头注入。",
+   "fix": "1.9.1",
+   "latest": "1.9.1",
+   "fixHint": "建议升级到 1.9.1"
+  },
+  {
+   "ecosystem": "golang",
+   "package": "golang.org/x/net",
+   "affected": [
+    "[0,0.17.0)"
+   ],
+   "cve": "CVE-2023-39325",
+   "severity": "中",
+   "title": "HTTP/2 快速重置 DoS",
+   "description": "特制 HTTP/2 请求可导致 CPU 耗尽。",
+   "fix": "0.17.0",
+   "latest": "0.23.0",
+   "fixHint": "建议先升到 0.17.0（该 CVE 的修复版本），再按需跟进到 0.23.0"
+  },
+  {
+   "ecosystem": "golang",
+   "package": "github.com/golang-jwt/jwt",
+   "affected": [
+    "[0,4.5.1)"
+   ],
+   "cve": "CVE-2025-30204",
+   "severity": "中",
+   "title": "JWT 解析内存耗尽",
+   "description": "超长 header 可导致内存分配爆炸。",
+   "fix": "4.5.1",
+   "latest": "4.5.1",
+   "fixHint": "建议升级到 4.5.1"
+  }
+ ]
+}

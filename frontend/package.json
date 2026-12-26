@@ -1,0 +1,24 @@
+{
+  "name": "code-review-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "_comment": "add by ydlixd 20261210 SEC-04：dev/preview 不再用 --host 0.0.0.0 覆盖 vite.config.js 的回环绑定；确需跨机调试时设置 CPCM_DEV_HOST。",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5175",
+    "build": "vite build",
+    "preview": "vite preview --port 5175"
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "^2.3.1",
+    "axios": "^1.7.9",
+    "element-plus": "^2.9.1",
+    "pinia": "^2.3.0",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "vite": "^6.0.5"
+  }
+}

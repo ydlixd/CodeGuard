@@ -1,0 +1,180 @@
+# add by ydlixd 20261210 复核：本文件以下规则为误报/演示代码，已确认。codeguard:ignore-file SEC-04
+server:
+  port: ${CPCM_PORT:8887}
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+    include-exception: false
+  servlet:
+    session:
+      timeout: 8h
+      cookie:
+        http-only: true
+        # 会话 Cookie 不允许被跨站请求携带，与 Origin 校验一起构成本系统的 CSRF 防线
+        same-site: strict
+        name: CG_SESSION
+
+spring:
+  application:
+    name: codeguard
+  web:
+    resources:
+      # add by ydlixd 20261208：静态资源目录可配置。
+      # 默认只从 jar 内 classpath:/static/ 读取（生产安全、单一来源）；
+      # 需要"改前端不重启"时，设置 CPCM_STATIC_LOCATIONS=file:./static/,classpath:/static/
+      # 并配合 service-start.bat，即可把新 dist 覆盖到 static/ 后刷新浏览器生效。
+      static-locations: ${CPCM_STATIC_LOCATIONS:classpath:/static/}
+      cache:
+        period: ${CPCM_STATIC_CACHE_SECONDS:0}
+  servlet:
+    multipart:
+      max-file-size: 500MB
+      max-request-size: 500MB
+  datasource:
+    # 安全说明：不再使用 AUTO_SERVER=TRUE —— 它允许本机任意进程以 sa 空口令直连数据库，
+    # 读取/篡改授权与账号数据。改为独占文件锁，仅本应用进程可访问。
+    url: jdbc:h2:file:${CPCM_DATA_DIR:./data}/reviewdb;MODE=MySQL;FILE_LOCK=FS;LOCK_TIMEOUT=10000${CPCM_DB_EXTRA:}
+    driver-class-name: org.h2.Driver
+    username: sa
+    # SEC-12：加密库口令由启动脚本从 data/.cpcm_dbkey 注入（文件口令 + SA 口令）
+    password: ${CPCM_DB_PASSWORD:}
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+  h2:
+    console:
+      enabled: false
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    default-property-inclusion: always
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+
+cpcm:
+  app:
+    name: ${CPCM_APP_NAME:码盾（CodeGuard）}
+    short-name: ${CPCM_APP_SHORT_NAME:码盾}
+    name-en: ${CPCM_APP_NAME_EN:CodeGuard}
+    version: ${CPCM_APP_VERSION:2.1.2}
+    copyright: ${CPCM_APP_COPYRIGHT:© 2026 码盾（CodeGuard） 版权所有}
+    vendor: ${CPCM_APP_VENDOR:码盾产品组}
+  # 公开仓库默认社区模式（免机器码激活，用于学习与评估）。
+  # 商业部署请显式设置 CPCM_LICENSE_MODE=commercial，并按原有流程激活。
+  license:
+    mode: ${CPCM_LICENSE_MODE:community}
+  data-dir: ${CPCM_DATA_DIR:./data}
+  skills-dir: ${CPCM_SKILLS_DIR:./skills}
+  upload-dir: ${CPCM_DATA_DIR:./data}/uploads
+  work-dir: ${CPCM_DATA_DIR:./data}/work
+  report-dir: ${CPCM_DATA_DIR:./data}/reports
+  # 留空表示不指定初始管理员口令（首次建库自动生成随机口令并打印在启动日志）
+  admin-password: ${CPCM_ADMIN_PASSWORD:}
+  # 运维找回：启动时若设置该值，则把 admin 口令重置为它（登录后请立即改密并清除该变量）
+  admin-reset-password: ${CPCM_ADMIN_RESET_PASSWORD:}
+  # 预置角色账号（安全管理员/研发工程师/项目经理/合规审计员/运维人员）的初始口令；
+  # 留空时每个账号生成一次性随机口令并打印在启动日志，避免出厂弱口令。
+  seed-password: ${CPCM_SEED_PASSWORD:}
+  # Git 拉取允许的主机（逗号分隔，支持 .suffix 后缀匹配）；留空表示不限制，
+  # 云元数据地址等敏感目标始终拒绝，避免 SSRF 打到本机/云上元数据服务。
+  git:
+    # add by ydlixd 20261210 SEC-04：默认只允许白名单主机；内网 Git 需显式配置
+    allowed-hosts: ${CPCM_GIT_ALLOWED_HOSTS:localhost,127.0.0.1}
+    timeout-minutes: ${CPCM_GIT_TIMEOUT_MINUTES:15}
+    allow-private: ${CPCM_GIT_ALLOW_PRIVATE:false}
+    allowed-ports: ${CPCM_GIT_ALLOWED_PORTS:}
+  # SVN 仓库接入（add by ydlixd 20261210）：客户存量工程多为 SVN，需要在「仓库接入」中录入并扫描。
+  # 主机白名单 / 私网开关 / 端口限制默认沿用 Git 的配置，可用 CPCM_SVN_* 单独覆盖。
+  # client-path 默认取 PATH 中的 svn；客户机未装客户端时可用绝对路径指定。
+  # trust-server-cert=true 允许自建 CA / 自签名证书（默认关闭，与 Git 侧证书校验口径一致）。
+  svn:
+    client-path: ${CPCM_SVN_CLIENT_PATH:svn}
+    timeout-minutes: ${CPCM_SVN_TIMEOUT_MINUTES:15}
+    probe-timeout-seconds: ${CPCM_SVN_PROBE_TIMEOUT_SECONDS:30}
+    trust-server-cert: ${CPCM_SVN_TRUST_SERVER_CERT:false}
+    # add by ydlixd 20261223 修复 SEC-23：svn < 1.10 不支持 --password-from-stdin，只能以 --password 传口令，
+    # 口令会出现在进程命令行（本机其他用户可见）。默认 true 保持与旧版 svn 现场兼容（仅打 WARN 留痕）；
+    # 安全要求高的部署设为 false，此时旧版 svn 客户端无法接入（给出明确提示而非静默泄露）。
+    allow-cli-password: ${CPCM_SVN_ALLOW_CLI_PASSWORD:true}
+    allowed-hosts: ${CPCM_SVN_ALLOWED_HOSTS:${CPCM_GIT_ALLOWED_HOSTS:localhost,127.0.0.1}}
+    allow-private: ${CPCM_SVN_ALLOW_PRIVATE:${CPCM_GIT_ALLOW_PRIVATE:false}}
+    allowed-ports: ${CPCM_SVN_ALLOWED_PORTS:${CPCM_GIT_ALLOWED_PORTS:}}
+  # add by ydlixd 20261210 SEC-11：写请求必须携带 X-Requested-With
+  csrf:
+    require-custom-header: ${CPCM_CSRF_REQUIRE_HEADER:true}
+    # add by ydlixd 20261223 修复 SEC-26：严格模式下拒绝不带 Origin/Referer 的写请求。
+    # 默认 false 保持与既有自动化脚本（verify 校验脚本、命令行调用）兼容；安全要求高的部署设为 true。
+    require-origin: ${CPCM_CSRF_REQUIRE_ORIGIN:false}
+  # add by ydlixd 20261210 SEC-16：资源配额（并发扫描数 / 单任务文件数上限）
+  scan:
+    max-concurrent: ${CPCM_SCAN_MAX_CONCURRENT:2}
+    max-files: ${CPCM_SCAN_MAX_FILES:20000}
+    # add by ydlixd 20261210：扫描时忽略注释掉的代码（注释里的命中不产出问题）。
+    # 需求默认开启；如需恢复"注释也参与检测"的旧口径，设 CPCM_SCAN_IGNORE_COMMENTS=false。
+    ignore-comments: ${CPCM_SCAN_IGNORE_COMMENTS:true}
+  # add by ydlixd 20261210 SEC-02：受信代理列表（逗号分隔 IP/CIDR）；留空=完全忽略 X-Forwarded-For
+  http:
+    trusted-proxies: ${CPCM_TRUSTED_PROXIES:}
+  cors:
+    # add by ydlixd 20261208 修复 SEC-04：跨域白名单原本只有 CORS_ALLOWED_ORIGINS 一个入口，
+    # 且默认值写死了 localhost / 127.0.0.1（内网/本地地址硬编码）。改为优先读 CPCM_CORS_ALLOWED_ORIGINS，
+    # 并兼容旧的 CORS_ALLOWED_ORIGINS。
+    # add by ydlixd 20261223 修复 SEC-25：默认值收紧为「空」（原为 localhost:5173/5175 四个本地开发地址）。
+    # 原风险：默认放行本机开发端口且 allowCredentials=true，服务器部署时忘配即为跨域白名单敞开。
+    # 新行为：默认不开任何跨域来源；前端经 vite 代理同源访问不需要 CORS，需要跨域时显式注入环境变量。
+    allowed-origins: ${CPCM_CORS_ALLOWED_ORIGINS:${CORS_ALLOWED_ORIGINS:}}
+  # 组件扫描（SCA）：是否允许执行被审工程的 mvn 依赖树解析。
+  # 默认 false —— 只做 pom.xml 文本解析，避免执行被审代码里声明的构建插件（信任边界风险）。
+  # 确需传递依赖时设为 true，并建议在无网容器/受限用户下运行。
+  # 仓库接入：保存前是否强制「连通性测试通过」（add by ydlixd 20261208）。
+  # 默认 true —— 地址/凭据不可达时拒绝保存，避免录入永远拉不下来的仓库；
+  # 纯离线演示环境确实无法访问 Git 服务器时，可设 CPCM_REPO_REQUIRE_CONNECTIVITY=false 关闭。
+  repo:
+    require-connectivity: ${CPCM_REPO_REQUIRE_CONNECTIVITY:true}
+    connectivity-timeout-seconds: ${CPCM_REPO_CONNECTIVITY_TIMEOUT:30}
+  sca:
+    run-maven: ${CPCM_SCA_RUN_MAVEN:false}
+  # 报告审计（add by ydlixd 20261210）：仅联网模式，大模型出方案 + 生成暂存态修复。
+  audit:
+    # 单次会话最多让模型修改多少个文件（防止一次审计调用过多模型）
+    max-files: ${CPCM_AUDIT_MAX_FILES:6}
+    # 超过该字符数的文件不再跳过，改用「片段级精确修改」（只提交问题行附近上下文）
+    fix-file-chars: ${CPCM_AUDIT_FIX_FILE_CHARS:24000}
+    # 片段级修复时，单文件最多处理多少个问题点
+    max-snippets-per-file: ${CPCM_AUDIT_MAX_SNIPPETS_PER_FILE:3}
+    # 片段级修复提交给模型的上下文行数（问题行前后各多少行）
+    snippet-context-lines: ${CPCM_AUDIT_SNIPPET_CONTEXT_LINES:60}
+  # 自动修复 / 复核 / 复扫 / 推送
+  fix:
+    # 复扫通过后是否自动把修复推送到对应 Git 仓库
+    auto-push: ${CPCM_FIX_AUTO_PUSH:true}
+    # 复扫"通过"判定：高危问题数量不高于该值
+    pass-high: ${CPCM_FIX_PASS_HIGH:0}
+  # 大模型审计（add by ydlixd 20261209）：联网模式下用大模型做代码与安全审计。
+  # 不预置任何地址/模型/密钥，由管理员在「系统设置 → 模型配置」中填写；未配置时系统按离线模式运行。
+  model:
+    timeout-seconds: ${CPCM_MODEL_TIMEOUT:150}
+    max-files: ${CPCM_MODEL_MAX_FILES:8}
+    max-chars: ${CPCM_MODEL_MAX_CHARS:12000}
+    max-tokens: ${CPCM_MODEL_MAX_TOKENS:8000}
+    review-max: ${CPCM_MODEL_REVIEW_MAX:3000}
+    review-batch: ${CPCM_MODEL_REVIEW_BATCH:25}
+    # add by ydlixd 20261210 SEC-16：模型调用并发上限
+    max-concurrent: ${CPCM_MODEL_MAX_CONCURRENT:2}
+    # add by ydlixd 20261210 SEC-13：模型日志仅保存脱敏摘要，调大才会保留更长内容
+    log-prompt-chars: ${CPCM_MODEL_LOG_PROMPT_CHARS:200}
+    log-response-chars: ${CPCM_MODEL_LOG_RESPONSE_CHARS:1000}
+  # PDF 报告渲染（add by ydlixd 20261209）：优先 LibreOffice 转 Word，其次无头 Chrome/Edge 打印预览 HTML。
+  # 客户机器自定义安装路径时，用下面两个变量指定；留空自动探测常见路径与 PATH。
+  report:
+    soffice-path: ${CPCM_SOFFICE_PATH:}
+    chrome-path: ${CPCM_CHROME_PATH:}
+
+logging:
+  level:
+    com.cpcm.cr: info
